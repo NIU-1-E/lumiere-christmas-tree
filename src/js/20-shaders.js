@@ -168,6 +168,7 @@ uniform float uMaxPoint;
 uniform float uPulseAge;
 uniform float uPulseStrength;
 uniform float uHoverStrength;
+uniform float uHandOpen;
 uniform vec3 uPulseOrigin;
 uniform vec3 uHoverPoint;
 uniform vec3 uAccent;
@@ -268,6 +269,33 @@ void main() {
     }
   }
 
+  // Camera hand gesture: a closed fist gathers the tree, an open palm releases it.
+  float handRel = clamp(uHandOpen, 0.0, 1.0) * 2.0 - 1.0;
+  if (batch < 1.5 || (batch > 5.5 && batch < 6.5)) {
+    float rel = max(0.0, handRel);
+    float gth = max(0.0, -handRel);
+    p.xz *= 1.0 + rel * 0.30 - gth * 0.20;
+    p.y = 4.7 + (p.y - 4.7) * (1.0 + rel * 0.12 - gth * 0.10);
+    if (rel > 0.001) {
+      vec3 rnd = vec3(
+        hash11(seed * 13.7 + 2.1),
+        hash11(seed * 7.9 + 4.3),
+        hash11(seed * 3.1 + 8.7)
+      ) - 0.5;
+      vec2 outDir = normalize(p.xz + vec2(0.0001));
+      p.xz += outDir * rel * (0.30 + 1.65 * seed);
+      p += vec3(rnd.x, rnd.y * 0.7, rnd.z) * rel * 1.2;
+      p.y += rel * (0.12 + 0.36 * seed);
+      tw += rel * (0.35 + 1.1 * seed);
+      col = mix(col, mix(uAccent, vec3(1.0), 0.32) * 1.25, rel * 0.26);
+    }
+    if (gth > 0.001) {
+      p.y += gth * 0.16 * (1.0 - clamp(p.y / 11.0, 0.0, 1.0));
+      tw += gth * 0.45;
+      col = mix(col, uWarm * 1.3, gth * 0.22);
+    }
+  }
+
   // Mirrored tree in the frozen lake — cooler, dimmer, gently rippled
   if (uMirror > 0.5) {
     p.y = -p.y * 0.87;
@@ -364,6 +392,7 @@ uniform float uSizeScale;
 uniform float uAssembly;
 uniform float uStarBoost;
 uniform float uMaxPoint;
+uniform float uHandOpen;
 
 out vec3 vColor;
 out float vAlpha;
@@ -381,6 +410,19 @@ void main() {
   float swing = sin(uTime * 0.72 + ph * 2.0) * 0.034 * aParams.z;
   p += tangent * swing + vec3(0.0, abs(swing) * 0.35, 0.0);
   p.y += 0.010 * sin(uTime * 0.9 + ph);
+
+  // Follow the same gather / release scale as the foliage and garland.
+  float handRel = clamp(uHandOpen, 0.0, 1.0) * 2.0 - 1.0;
+  float rel = max(0.0, handRel);
+  float gth = max(0.0, -handRel);
+  p.xz *= 1.0 + rel * 0.30 - gth * 0.20;
+  p.y = 4.7 + (p.y - 4.7) * (1.0 + rel * 0.12 - gth * 0.10);
+  if (rel > 0.001) {
+    vec2 outDir = normalize(p.xz + vec2(0.0001));
+    float jitter = sin(seed * 37.0 + 1.3) * 0.5 + 0.5;
+    p.xz += outDir * rel * (0.28 + 0.75 * jitter);
+    p.y += rel * (0.10 + 0.35 * jitter);
+  }
 
   vec4 mv = uView * vec4(p, 1.0);
   gl_Position = uProj * mv;

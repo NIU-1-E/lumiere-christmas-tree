@@ -48,6 +48,13 @@ const state = {
   fling: { yaw: 0, pitch: 0 },
   gestureHudTimer: 0,
   holdRingTimer: 0,
+  hand: {
+    active: false, starting: false, simulated: false,
+    open: 0.5, target: 0.5, raw: null,
+    seen: false, lastSeenAt: -1000, x: 0.5, y: 0.5,
+    expanded: false, lastDetectAt: 0, lastVideoTime: -1, busy: false,
+    stream: null, video: null, detector: null, raf: 0, runId: 0,
+  },
   lastInteract: -1000,
   basis: null,
   camDist: 22.4,
@@ -81,6 +88,10 @@ function cacheDom() {
   const ids = [
     'stage', 'ui', 'loader', 'loader-note', 'fallback', 'fallback-msg', 'fallback-retry',
     'gesture-hud', 'gesture-hud-text', 'hold-ring',
+    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status',
+    'note-card', 'note-to', 'note-msg', 'note-from', 'note-dialog', 'note-close', 'note-share',
+    'note-clear', 'note-copy', 'note-link-row', 'note-link', 'note-to-input', 'note-from-input',
+    'note-msg-input', 'note-count', 'letter-to', 'letter-body', 'letter-sign',
     'particle-count', 'stat-particles', 'stat-fps', 'clock', 'swatches', 'theme-cards',
     'panel', 'panel-toggle', 'panel-close', 'panel-backdrop', 'sound-top', 'about-open', 'about-dialog', 'about-close',
     'fullscreen-btn', 'glow', 'glow-out', 'snow', 'snow-out', 'orbit', 'orbit-out',
@@ -1005,6 +1016,7 @@ function onGlobalKeyDown(e) {
     return;
   }
   if (dom.aboutDialog && dom.aboutDialog.open) return;
+  if (dom.noteDialog && dom.noteDialog.open) return;
   if (typing) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -1016,6 +1028,7 @@ function onGlobalKeyDown(e) {
   }
 
   const key = e.key.toLowerCase();
+  if (key === 'g') { e.preventDefault(); toggleHand(); return; }
   if (key === 'f') { e.preventDefault(); fireShow(); return; }
   if (key === 's') { e.preventDefault(); toggleSound(); return; }
   if (key === 'r') { e.preventDefault(); replayAssembly(); return; }
@@ -1360,6 +1373,7 @@ function buildFrame(fxPacked) {
     hoverPoint: state.hoverPoint,
     starEnergy: state.starEnergy,
     starVisibility: assemblyStar,
+    handOpen: state.hand ? state.hand.open : 0.5,
     fx: fxPacked,
   };
 }
@@ -1379,6 +1393,7 @@ function loop(nowMs) {
   state.time += dt;
   state.realTime += rawDt;
 
+  if (typeof updateHand === 'function') updateHand(dt);
   updateCamera(dt);
   updateAssembly();
   updateHover(dt);
@@ -1415,6 +1430,7 @@ function reveal() {
   dom.loader.classList.add('is-hidden');
   setTimeout(() => dom.loader.setAttribute('aria-hidden', 'true'), 1100);
   state.lastInteract = -1000;
+  if (typeof onRevealNote === 'function') onRevealNote();
 }
 
 function fail(error) {
@@ -1602,6 +1618,8 @@ function init() {
   syncThemeUI();
   syncAllControls();
   bindUI();
+  if (typeof initNote === 'function') initNote();
+  if (typeof initHand === 'function') initHand();
   resizeRenderer();
   startClock();
   window.addEventListener('resize', onWindowResize, { passive: true });
@@ -1640,6 +1658,8 @@ function exposeLumiere() {
     closePanel,
     capturePoster,
     toggleSound,
+    toggleHand,
+    simulateHandOpen,
     debug() {
       return {
         revealed: state.revealed,
@@ -1664,6 +1684,13 @@ function exposeLumiere() {
         twoFinger: !!state.twoFinger,
         flingYaw: Math.round(state.fling.yaw * 1000) / 1000,
         hudVisible: dom.gestureHud ? dom.gestureHud.classList.contains('is-visible') : false,
+        hand: {
+          active: state.hand.active, starting: state.hand.starting, seen: state.hand.seen,
+          open: Math.round(state.hand.open * 1000) / 1000,
+          target: Math.round(state.hand.target * 1000) / 1000,
+          expanded: state.hand.expanded, simulated: state.hand.simulated, mode: state.hand.mode || null,
+        },
+        noteDialogOpen: dom.noteDialog ? dom.noteDialog.open : false,
       };
     },
   };

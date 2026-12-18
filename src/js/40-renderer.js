@@ -429,6 +429,7 @@ class Renderer {
     this._set(spark, 'uPulseOrigin', frame.pulseOrigin || [0, 5, 0]);
     this._set(spark, 'uHoverStrength', frame.hoverStrength || 0);
     this._set(spark, 'uHoverPoint', frame.hoverPoint || [0, 5, 0]);
+    this._set(spark, 'uHandOpen', frame.handOpen === undefined ? 0.5 : frame.handOpen);
     this._set(spark, 'uAccent', theme.fx.accent);
     this._set(spark, 'uJade', theme.fx.jade);
     this._set(spark, 'uWarm', theme.fx.warm);
@@ -475,6 +476,7 @@ class Renderer {
       this._set(spec, 'uAssembly', frame.assembly === undefined ? 1 : frame.assembly);
       this._set(spec, 'uStarBoost', frame.starEnergy || 0);
       this._set(spec, 'uMaxPoint', this.maxPoint);
+      this._set(spec, 'uHandOpen', frame.handOpen === undefined ? 0.5 : frame.handOpen);
       gl.bindVertexArray(this.slots.ornaments.vao);
       gl.drawArrays(gl.POINTS, 0, this.slots.ornaments.count);
     }
@@ -485,8 +487,10 @@ class Renderer {
       gl.useProgram(spec.prog);
       this._set(spec, 'uView', frame.view);
       this._set(spec, 'uProj', frame.proj);
-      this._set(spec, 'uStarPos', [0.0, TREE.STAR_Y, 0.0]);
-      this._set(spec, 'uStarSize', TREE.STAR_SIZE * (1.0 + 0.06 * (frame.starEnergy || 0)));
+      const handRel = (clamp(frame.handOpen === undefined ? 0.5 : frame.handOpen, 0, 1) - 0.5) * 2;
+      const starY = 4.7 + (TREE.STAR_Y - 4.7) * (1.0 + Math.max(0, handRel) * 0.12 - Math.max(0, -handRel) * 0.10) + Math.max(0, handRel) * 0.18;
+      this._set(spec, 'uStarPos', [0.0, starY, 0.0]);
+      this._set(spec, 'uStarSize', TREE.STAR_SIZE * (1.0 + 0.06 * (frame.starEnergy || 0) + Math.max(0, handRel) * 0.08));
       this._set(spec, 'uTime', frame.time);
       this._set(spec, 'uEnergy', frame.starEnergy || 0);
       this._set(spec, 'uVisibility', frame.starVisibility === undefined ? 1 : frame.starVisibility);

@@ -1339,6 +1339,202 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .toast { bottom: 76px; }
 }
 
+/* ---- note card / letter dialog ------------------------------------------ */
+.note-card {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  max-width: 432px;
+  margin-top: 20px;
+  padding: 12px 15px 11px;
+  text-align: left;
+  font: inherit;
+  color: var(--ivory-dim);
+  border: 1px solid var(--hair);
+  border-left: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 13px;
+  background: linear-gradient(115deg, rgba(13, 28, 32, 0.58), rgba(5, 14, 17, 0.34));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 22px 46px -28px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  text-shadow: none;
+  cursor: pointer;
+  transition: border-color 0.35s, background 0.35s, transform 0.35s var(--ease-out);
+}
+.note-card:hover, .note-card:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  border-left-color: var(--accent);
+  background: linear-gradient(115deg, rgba(16, 33, 37, 0.68), rgba(6, 16, 19, 0.44));
+  transform: translateY(-1px);
+}
+.note-top { display: flex; align-items: center; gap: 9px; }
+.note-label { color: var(--accent); font-size: 9px; font-weight: 600; letter-spacing: 0.2em; }
+.note-en { color: var(--faint); font-size: 7.5px; letter-spacing: 0.18em; }
+.note-line { color: var(--ivory); font-family: var(--font-cn); font-size: 13px; line-height: 1.75; letter-spacing: 0.035em; overflow-wrap: anywhere; }
+.note-to-wrap { color: var(--accent); }
+.note-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: 1px; }
+.note-sign { color: var(--muted); font-family: var(--font-display); font-style: italic; font-size: 11px; letter-spacing: 0.07em; }
+.note-more { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 9px; letter-spacing: 0.1em; white-space: nowrap; }
+.note-more svg { width: 12px; height: 12px; }
+
+.note-dialog { width: min(560px, calc(100vw - 28px)); }
+.note-dialog .dialog-lead { margin-bottom: 14px; }
+.letter-card {
+  position: relative;
+  margin: 0 0 15px;
+  padding: 19px 24px 17px;
+  border: 1px solid color-mix(in srgb, var(--accent) 27%, transparent);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(243, 219, 174, 0.10), rgba(255, 255, 255, 0.025));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 20px 40px -30px rgba(0, 0, 0, 0.75);
+}
+.letter-ornament { position: absolute; right: 17px; top: 14px; color: var(--accent); font-size: 15px; opacity: 0.8; }
+.letter-kicker { margin: 0 0 8px; color: var(--accent); font-size: 9px; font-weight: 600; letter-spacing: 0.22em; }
+.letter-body { margin: 0; color: var(--ivory); font-family: var(--font-cn); font-size: 20px; line-height: 1.75; letter-spacing: 0.045em; overflow-wrap: anywhere; white-space: pre-wrap; }
+.letter-sign { margin: 10px 0 0; color: var(--muted); font-family: var(--font-display); font-style: italic; font-size: 14px; letter-spacing: 0.06em; text-align: right; }
+.note-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; margin: 0 0 12px; }
+.note-fields label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 9.5px; letter-spacing: 0.08em; }
+.note-fields label em { float: right; font-style: normal; color: var(--faint); letter-spacing: 0.03em; }
+.note-field-wide { grid-column: 1 / -1; }
+.note-fields input, .note-fields textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--hair);
+  border-radius: 9px;
+  background: rgba(4, 13, 16, 0.62);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  outline: none;
+  resize: vertical;
+  min-height: 40px;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.note-fields input:focus, .note-fields textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.note-field-wide textarea { min-height: 68px; font-family: var(--font-cn); font-size: 14px; line-height: 1.7; }
+.note-link-row { display: flex; gap: 8px; margin: 0 0 12px; }
+.note-link-row input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--hair); border-radius: 9px; background: rgba(4, 13, 16, 0.62); color: var(--ivory-dim); font-size: 10px; outline: none; }
+.note-link-row .btn-secondary { height: 34px; flex: none; padding: 0 13px; }
+.note-actions { flex-wrap: wrap; gap: 10px; }
+.note-buttons { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 7px; }
+.note-buttons .btn-primary, .note-buttons .btn-secondary { min-height: 36px; padding: 0 14px; font-size: 11px; }
+.note-text-btn { padding: 6px 4px; color: var(--muted); font-size: 10px; letter-spacing: 0.05em; text-decoration: underline; text-underline-offset: 3px; }
+.note-text-btn:hover { color: var(--ivory); }
+
+/* ---- camera hand-gesture UI --------------------------------------------- */
+.hand-toggle svg { width: 16px; height: 16px; flex: none; }
+.hand-panel {
+  position: fixed;
+  left: 48px;
+  bottom: 116px;
+  z-index: 37;
+  width: 158px;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 14px;
+  background: rgba(5, 16, 20, 0.84);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: 0 24px 52px -24px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transition: opacity 0.3s ease, transform 0.4s var(--ease-out);
+  pointer-events: auto;
+}
+.hand-panel.is-on { opacity: 1; transform: none; }
+.hand-view { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 9px; background: #02080c; }
+.hand-view video, .hand-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.hand-view canvas { pointer-events: none; }
+.hand-local { position: absolute; right: 6px; top: 6px; padding: 2px 5px; border-radius: 4px; background: rgba(2, 7, 10, 0.68); color: var(--accent); font-size: 7px; letter-spacing: 0.16em; }
+.hand-meta { display: flex; align-items: center; gap: 6px; padding: 7px 2px 1px; color: var(--ivory-dim); font-size: 9.5px; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hand-live { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 68%, transparent); animation: handPulse 1.8s ease-in-out infinite; }
+.hand-panel.is-waiting .hand-live { opacity: 0.35; animation: none; }
+@keyframes handPulse { 0%, 100% { opacity: 0.45; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+#hand-panel-close {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 50%;
+  background: rgba(7, 18, 22, 0.94);
+  color: var(--ivory);
+  font-size: 15px;
+  line-height: 1;
+}
+#hand-panel-close:hover { border-color: var(--accent); color: var(--accent); }
+.gesture-tip strong { color: var(--accent); font-weight: 500; }
+.gesture-privacy { margin-top: -8px; color: var(--faint); font-size: 9.5px; }
+
+@media (max-width: 960px) {
+  .note-card {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    z-index: 22;
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border-left-width: 1px;
+    overflow: hidden;
+  }
+  .note-top, .note-foot { display: none; }
+  .note-line { display: block; font-size: 11.5px; line-height: 1.65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note-line::before { content: '✉'; margin-right: 7px; color: var(--accent); font-family: var(--font-ui); font-size: 11px; }
+  .hand-panel { left: 14px; bottom: calc(134px + env(safe-area-inset-bottom, 0px)); width: 128px; }
+}
+
+@media (max-width: 600px) {
+  .note-card { left: 12px; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); padding: 8px 11px; }
+  .note-line { font-size: 11px; }
+  .note-dialog .dialog-inner { padding: 23px 17px 18px; }
+  .note-dialog h2 { font-size: 25px; }
+  .letter-card { padding: 15px 16px 14px; }
+  .letter-body { font-size: 17.5px; line-height: 1.7; }
+  .letter-sign { font-size: 12px; }
+  .note-fields { grid-template-columns: 1fr; gap: 7px; }
+  .note-field-wide { grid-column: auto; }
+  .note-field-wide textarea { min-height: 62px; }
+  .note-actions { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .note-buttons { display: flex; flex-wrap: wrap; justify-content: stretch; gap: 6px; }
+  .note-buttons #note-close { flex: 1; }
+  .note-buttons #note-share { flex: 1.4; }
+  .note-buttons #note-clear { order: 3; flex: 1 0 100%; padding: 6px 2px; text-align: center; }
+  .note-buttons .btn-primary, .note-buttons .btn-secondary { min-height: 40px; padding: 0 8px; }
+  .note-text-btn { padding: 6px 2px; white-space: nowrap; }
+  .note-link-row input { font-size: 9px; }
+  .hand-panel { left: 12px; bottom: calc(134px + env(safe-area-inset-bottom, 0px)); width: 110px; padding: 5px; }
+  .hand-meta { font-size: 8.5px; padding-top: 5px; }
+  .hand-local { font-size: 6px; }
+  .gesture-guide { grid-template-columns: 1fr 1fr; }
+  .gesture-privacy { margin-top: -6px; }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+  .note-card { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .hand-panel { bottom: calc(106px + env(safe-area-inset-bottom, 0px)); width: 96px; }
+}
+
+@media (max-height: 560px) and (max-width: 960px) {
+  .note-card { left: 16px; right: auto; width: min(310px, 38vw); bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .hand-panel { left: 16px; bottom: calc(114px + env(safe-area-inset-bottom, 0px)); width: 100px; }
+}
+
   </style>
 </head>
 <body class="is-loading" data-theme="midnight">
@@ -1359,6 +1555,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <button id="sound-top" class="icon-text" type="button" aria-pressed="false" aria-label="开启生成式音景" title="生成式音景 (S)">
           <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="btn-label">音景</span>
+        </button>
+        <button id="hand-toggle" class="icon-text hand-toggle" type="button" aria-pressed="false" aria-label="开启摄像头隔空手势" title="隔空手势 · 摄像头 (G)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.2 9.2V4.6a1.2 1.2 0 0 1 2.4 0v4.1M9.6 8.4V3.8a1.2 1.2 0 0 1 2.4 0v4.7M12 8.5V4.9a1.2 1.2 0 0 1 2.4 0v5.4M14.4 10.1l1.1-1.2a1.15 1.15 0 0 1 1.8 1.4l-2.7 3.6c-1 1.4-2.5 2.1-4.4 2.1h-1.3c-1.8 0-3.1-.7-4.1-2.1L3.2 11a1.2 1.2 0 0 1 1.8-1.55l2.2 1.65" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="btn-label">手势</span>
         </button>
         <button id="about-open" class="icon-btn" type="button" aria-label="关于与操作说明" title="关于与操作说明">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M7.9 7.8c.1-1.2.9-2 2.2-2 1.25 0 2.1.78 2.1 1.88 0 1.45-1.2 1.9-1.95 2.3-.25.14-.36.38-.36.85" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="10" cy="13.95" r=".88" fill="currentColor"/></svg>
@@ -1388,6 +1588,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <span class="hint-touch"><i>长按</i> 绽放</span>
         <span class="hint-touch"><i>轻点</i> 放烟花</span>
       </div>
+      <button id="note-card" class="note-card" type="button" aria-label="给朋友的寄语，点击读信或写一封">
+        <span class="note-top"><span class="note-label">给朋友的寄语</span><span class="note-en">A NOTE FOR A FRIEND</span></span>
+        <span class="note-line"><span class="note-to-wrap">致 <span id="note-to">远方的朋友</span></span>：<span id="note-msg">愿今夜的星光，替你照亮来路。</span></span>
+        <span class="note-foot"><span id="note-from" class="note-sign">— LUMIÈRE</span><span class="note-more">读信 / 写一封 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h9M8.2 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+      </button>
     </main>
 
     <div class="left-rail">
@@ -1498,6 +1703,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <svg viewBox="0 0 68 68" aria-hidden="true"><circle class="hold-track" cx="34" cy="34" r="26"/><circle class="hold-arc" cx="34" cy="34" r="26"/></svg>
       <span>✦</span>
     </div>
+    <div id="hand-panel" class="hand-panel" aria-live="off" hidden>
+      <div class="hand-view">
+        <video id="hand-video" playsinline muted aria-hidden="true"></video>
+        <canvas id="hand-canvas" width="240" height="180" aria-hidden="true"></canvas>
+        <span class="hand-local">LOCAL</span>
+      </div>
+      <div class="hand-meta"><span class="hand-live" aria-hidden="true"></span><span id="hand-status">等待手掌入镜…</span></div>
+      <button id="hand-panel-close" type="button" aria-label="关闭隔空手势">×</button>
+    </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </div>
@@ -1514,8 +1728,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><circle cx="13" cy="14" r="3"/><circle cx="27" cy="14" r="3"/><path d="M8 6c3-2 7-2 10 0M22 6c3-2 7-2 10 0"/></svg></span><span><strong>双指轻点</strong><small>镜头归位，回到最初的角度</small></span></div>
         <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><circle cx="20" cy="14" r="9" stroke-dasharray="42 14"/><path d="M20 8v6l4 3"/></svg></span><span><strong>长按夜景</strong><small>蓄力约 0.6 秒，绽放双重烟花</small></span></div>
         <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M20 3c.8 7 4.5 10.2 11 11-6.5.8-10.2 4-11 11-.8-7-4.5-10.2-11-11 6.5-.8 10.2-4 11-11Z"/></svg></span><span><strong>单指轻点</strong><small>在指尖放一朵烟花</small></span></div>
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M14 8.5V5.2a1.4 1.4 0 0 1 2.8 0v4M16.8 8.8V4.8a1.4 1.4 0 0 1 2.8 0v4.2M19.6 9.2V5.7a1.4 1.4 0 0 1 2.8 0v4.5M22.4 10.4l1.5-1.5a1.4 1.4 0 0 1 2.1 1.8l-3.7 5.1c-1.2 1.6-2.8 2.3-4.8 2.3h-1.5c-2 0-3.5-.8-4.6-2.3l-3.1-4.2a1.35 1.35 0 0 1 2-1.8l2 1.9"/></svg></span><span><strong>隔空 · 握拳</strong><small>收：星光向树心聚拢、变暖</small></span></div>
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M12 14V6M16 13V3.5M20 13V3M24 13V4.5M28 14V7M9.5 14.5l-2 3.4c-1 1.8-.4 4 1.4 5.2l3 2c1.1.8 2.4 1.2 3.8 1.2h2.8c3.2 0 5.6-1.6 7-4.3l2.5-5.1"/></svg></span><span><strong>隔空 · 张掌</strong><small>放：星尘舒展散去，烟花应声而开</small></span></div>
       </div>
-      <p class="gesture-tip">手机上，双指可以同时缩放与旋转；长按 0.6 秒，或点树身，都有不同的绽放。</p>
+      <p class="gesture-tip">手机上，双指可以同时缩放与旋转；长按 0.6 秒，或点树身，都有不同的绽放。点顶部「手势」可开启摄像头，<strong>隔空</strong>握拳收拢、张掌散开，左右移动手掌还会轻轻转动冷杉。</p>
+      <p class="gesture-tip gesture-privacy">摄像头画面只在你的浏览器里实时识别手部关键点，不上传、不录制、不保存；关闭手势或离开页面即释放摄像头。</p>
       <div class="keys" aria-label="键盘快捷键">
         <div class="key-row"><span>拖动 / 单指</span><kbd>环绕冷杉</kbd></div>
         <div class="key-row"><span>滚轮 / 双指</span><kbd>镜头远近</kbd></div>
@@ -1533,6 +1750,37 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="dialog-actions">
         <span class="dialog-sign">— LUMIÈRE · MMXXVI</span>
         <button id="about-close" class="btn-primary" type="button">回到星夜</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="note-dialog" class="dialog note-dialog" aria-labelledby="note-title">
+    <div class="dialog-inner">
+      <p class="micro">A NOTE FOR A FRIEND · 冬夜手记</p>
+      <h2 id="note-title">给朋友的一句话</h2>
+      <p class="dialog-lead">写一张寄给朋友的星夜便笺。生成链接发给 TA，寄语会先于星光抵达。</p>
+      <div class="letter-card" aria-live="polite">
+        <span class="letter-ornament" aria-hidden="true">✦</span>
+        <p class="letter-kicker">TO · <span id="letter-to">远方的朋友</span></p>
+        <p class="letter-body" id="letter-body">愿今夜的星光，替你照亮来路。</p>
+        <p class="letter-sign" id="letter-sign">— LUMIÈRE</p>
+      </div>
+      <div class="note-fields">
+        <label><span>朋友的称呼</span><input id="note-to-input" type="text" maxlength="16" placeholder="朋友的名字" autocomplete="off"></label>
+        <label><span>你的署名</span><input id="note-from-input" type="text" maxlength="16" placeholder="你的名字 / 昵称" autocomplete="off"></label>
+        <label class="note-field-wide"><span>寄语 <em id="note-count">0 / 90</em></span><textarea id="note-msg-input" maxlength="90" rows="2" placeholder="写一句想对朋友说的话…"></textarea></label>
+      </div>
+      <div class="note-link-row" id="note-link-row" hidden>
+        <input id="note-link" type="text" readonly aria-label="分享链接">
+        <button id="note-copy" class="btn-secondary" type="button">复制</button>
+      </div>
+      <div class="dialog-actions note-actions">
+        <span class="dialog-sign">— LUMIÈRE · MMXXVI</span>
+        <div class="note-buttons">
+          <button id="note-clear" type="button" class="note-text-btn">恢复默认</button>
+          <button id="note-close" class="btn-secondary" type="button">收起</button>
+          <button id="note-share" class="btn-primary" type="button">生成分享链接</button>
+        </div>
       </div>
     </div>
   </dialog>
@@ -2026,6 +2274,7 @@ uniform float uMaxPoint;
 uniform float uPulseAge;
 uniform float uPulseStrength;
 uniform float uHoverStrength;
+uniform float uHandOpen;
 uniform vec3 uPulseOrigin;
 uniform vec3 uHoverPoint;
 uniform vec3 uAccent;
@@ -2126,6 +2375,33 @@ void main() {
     }
   }
 
+  // Camera hand gesture: a closed fist gathers the tree, an open palm releases it.
+  float handRel = clamp(uHandOpen, 0.0, 1.0) * 2.0 - 1.0;
+  if (batch < 1.5 || (batch > 5.5 && batch < 6.5)) {
+    float rel = max(0.0, handRel);
+    float gth = max(0.0, -handRel);
+    p.xz *= 1.0 + rel * 0.30 - gth * 0.20;
+    p.y = 4.7 + (p.y - 4.7) * (1.0 + rel * 0.12 - gth * 0.10);
+    if (rel > 0.001) {
+      vec3 rnd = vec3(
+        hash11(seed * 13.7 + 2.1),
+        hash11(seed * 7.9 + 4.3),
+        hash11(seed * 3.1 + 8.7)
+      ) - 0.5;
+      vec2 outDir = normalize(p.xz + vec2(0.0001));
+      p.xz += outDir * rel * (0.30 + 1.65 * seed);
+      p += vec3(rnd.x, rnd.y * 0.7, rnd.z) * rel * 1.2;
+      p.y += rel * (0.12 + 0.36 * seed);
+      tw += rel * (0.35 + 1.1 * seed);
+      col = mix(col, mix(uAccent, vec3(1.0), 0.32) * 1.25, rel * 0.26);
+    }
+    if (gth > 0.001) {
+      p.y += gth * 0.16 * (1.0 - clamp(p.y / 11.0, 0.0, 1.0));
+      tw += gth * 0.45;
+      col = mix(col, uWarm * 1.3, gth * 0.22);
+    }
+  }
+
   // Mirrored tree in the frozen lake — cooler, dimmer, gently rippled
   if (uMirror > 0.5) {
     p.y = -p.y * 0.87;
@@ -2222,6 +2498,7 @@ uniform float uSizeScale;
 uniform float uAssembly;
 uniform float uStarBoost;
 uniform float uMaxPoint;
+uniform float uHandOpen;
 
 out vec3 vColor;
 out float vAlpha;
@@ -2239,6 +2516,19 @@ void main() {
   float swing = sin(uTime * 0.72 + ph * 2.0) * 0.034 * aParams.z;
   p += tangent * swing + vec3(0.0, abs(swing) * 0.35, 0.0);
   p.y += 0.010 * sin(uTime * 0.9 + ph);
+
+  // Follow the same gather / release scale as the foliage and garland.
+  float handRel = clamp(uHandOpen, 0.0, 1.0) * 2.0 - 1.0;
+  float rel = max(0.0, handRel);
+  float gth = max(0.0, -handRel);
+  p.xz *= 1.0 + rel * 0.30 - gth * 0.20;
+  p.y = 4.7 + (p.y - 4.7) * (1.0 + rel * 0.12 - gth * 0.10);
+  if (rel > 0.001) {
+    vec2 outDir = normalize(p.xz + vec2(0.0001));
+    float jitter = sin(seed * 37.0 + 1.3) * 0.5 + 0.5;
+    p.xz += outDir * rel * (0.28 + 0.75 * jitter);
+    p.y += rel * (0.10 + 0.35 * jitter);
+  }
 
   vec4 mv = uView * vec4(p, 1.0);
   gl_Position = uProj * mv;
@@ -3630,6 +3920,7 @@ class Renderer {
     this._set(spark, 'uPulseOrigin', frame.pulseOrigin || [0, 5, 0]);
     this._set(spark, 'uHoverStrength', frame.hoverStrength || 0);
     this._set(spark, 'uHoverPoint', frame.hoverPoint || [0, 5, 0]);
+    this._set(spark, 'uHandOpen', frame.handOpen === undefined ? 0.5 : frame.handOpen);
     this._set(spark, 'uAccent', theme.fx.accent);
     this._set(spark, 'uJade', theme.fx.jade);
     this._set(spark, 'uWarm', theme.fx.warm);
@@ -3676,6 +3967,7 @@ class Renderer {
       this._set(spec, 'uAssembly', frame.assembly === undefined ? 1 : frame.assembly);
       this._set(spec, 'uStarBoost', frame.starEnergy || 0);
       this._set(spec, 'uMaxPoint', this.maxPoint);
+      this._set(spec, 'uHandOpen', frame.handOpen === undefined ? 0.5 : frame.handOpen);
       gl.bindVertexArray(this.slots.ornaments.vao);
       gl.drawArrays(gl.POINTS, 0, this.slots.ornaments.count);
     }
@@ -3686,8 +3978,10 @@ class Renderer {
       gl.useProgram(spec.prog);
       this._set(spec, 'uView', frame.view);
       this._set(spec, 'uProj', frame.proj);
-      this._set(spec, 'uStarPos', [0.0, TREE.STAR_Y, 0.0]);
-      this._set(spec, 'uStarSize', TREE.STAR_SIZE * (1.0 + 0.06 * (frame.starEnergy || 0)));
+      const handRel = (clamp(frame.handOpen === undefined ? 0.5 : frame.handOpen, 0, 1) - 0.5) * 2;
+      const starY = 4.7 + (TREE.STAR_Y - 4.7) * (1.0 + Math.max(0, handRel) * 0.12 - Math.max(0, -handRel) * 0.10) + Math.max(0, handRel) * 0.18;
+      this._set(spec, 'uStarPos', [0.0, starY, 0.0]);
+      this._set(spec, 'uStarSize', TREE.STAR_SIZE * (1.0 + 0.06 * (frame.starEnergy || 0) + Math.max(0, handRel) * 0.08));
       this._set(spec, 'uTime', frame.time);
       this._set(spec, 'uEnergy', frame.starEnergy || 0);
       this._set(spec, 'uVisibility', frame.starVisibility === undefined ? 1 : frame.starVisibility);
@@ -4343,6 +4637,607 @@ class WinterSoundscape {
 }
 
 
+/* ---- 65-hand.js ---- */
+/* ==========================================================================
+   Camera hand gestures — MediaPipe Hand Landmarker, fully local.
+   Reference interaction model (open palm = release / closed fist = gather)
+   is inspired by the open-source gesture Christmas tree projects:
+   fuguther/gesture-christmas-tree-2, Mzying022/christmas-tree,
+   ZQWD023/gesture-particles. Recognition runs on-device; no frame leaves
+   the browser.
+   ========================================================================== */
+
+const HAND_CONNECTIONS = [
+  [0, 1], [1, 2], [2, 3], [3, 4],
+  [0, 5], [5, 6], [6, 7], [7, 8],
+  [5, 9], [9, 10], [10, 11], [11, 12],
+  [9, 13], [13, 14], [14, 15], [15, 16],
+  [13, 17], [17, 18], [18, 19], [19, 20],
+  [0, 17],
+];
+
+function handAssetUrl(rel) {
+  // The lite page lives in /lite/ while the vendor assets are shared at repo root.
+  const dir = new URL('./', document.baseURI).pathname;
+  if (dir.endsWith('/lite/')) {
+    return new URL(rel, location.origin + dir.slice(0, -5)).href;
+  }
+  return new URL(rel, document.baseURI).href;
+}
+
+function syncHandUI() {
+  const h = state.hand;
+  const on = !!(h.active || h.starting);
+  if (dom.handToggle) {
+    dom.handToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    dom.handToggle.setAttribute('aria-label', on ? '关闭摄像头隔空手势' : '开启摄像头隔空手势');
+    dom.handToggle.title = on ? '关闭隔空手势 (G)' : '隔空手势 · 摄像头 (G)';
+  }
+}
+
+function setHandStatus(text, waiting) {
+  if (dom.handStatus && dom.handStatus.textContent !== text) dom.handStatus.textContent = text;
+  if (dom.handPanel) dom.handPanel.classList.toggle('is-waiting', !!waiting);
+}
+
+function initHand() {
+  if (!dom.handToggle) return;
+  dom.handToggle.addEventListener('click', () => { toggleHand(); });
+  if (dom.handPanelClose) dom.handPanelClose.addEventListener('click', () => stopHandTracking(false));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && (state.hand.active || state.hand.starting)) stopHandTracking(true);
+  });
+  syncHandUI();
+}
+
+async function toggleHand() {
+  if (state.hand.starting) return;
+  if (state.hand.active) stopHandTracking(false);
+  else await startHandTracking();
+}
+
+async function startHandTracking() {
+  const h = state.hand;
+  if (h.active || h.starting) return;
+  h.starting = true;
+  h.simulated = false;
+  syncHandUI();
+
+  if (dom.handPanel) {
+    dom.handPanel.hidden = false;
+    requestAnimationFrame(() => dom.handPanel.classList.add('is-on'));
+    setHandStatus('正在唤醒摄像头…', true);
+  }
+
+  let stream = null;
+  try {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      throw new Error('CAMERA_UNSUPPORTED');
+    }
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+    });
+    h.stream = stream;
+    const video = dom.handVideo;
+    h.video = video;
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.srcObject = stream;
+    try { await video.play(); } catch (_) { /* autoplay policies let a muted stream play */ }
+    setHandStatus('正在载入手势模型…', true);
+    showToast('正在唤醒隔空手势…', 1600);
+
+    const mod = await import(handAssetUrl('vendor/mediapipe/vision_bundle.mjs'));
+    const vision = await mod.FilesetResolver.forVisionTasks(handAssetUrl('vendor/mediapipe/wasm'));
+    const modelPath = handAssetUrl('vendor/mediapipe/hand_landmarker.task');
+    const opts = {
+      runningMode: 'VIDEO',
+      numHands: 1,
+      minHandDetectionConfidence: 0.52,
+      minHandPresenceConfidence: 0.52,
+      minTrackingConfidence: 0.52,
+    };
+    let detector;
+    try {
+      detector = await mod.HandLandmarker.createFromOptions(vision, {
+        ...opts, baseOptions: { modelAssetPath: modelPath, delegate: 'GPU' },
+      });
+    } catch (_gpuErr) {
+      detector = await mod.HandLandmarker.createFromOptions(vision, {
+        ...opts, baseOptions: { modelAssetPath: modelPath, delegate: 'CPU' },
+      });
+    }
+
+    if (!h.starting) { // stopped while the model was loading
+      try { detector.close(); } catch (_) {}
+      if (stream) for (const t of stream.getTracks()) t.stop();
+      return;
+    }
+    h.detector = detector;
+    h.active = true;
+    h.starting = false;
+    h.seen = false;
+    h.lastSeenAt = -1000;
+    h.raw = null;
+    h.target = 0.5;
+    h.lastDetectAt = 0;
+    h.lastVideoTime = -1;
+    h.busy = false;
+    h.mode = null;
+    h.expanded = false;
+    h.runId = (h.runId || 0) + 1;
+    setHandStatus('等待手掌入镜…', true);
+    syncHandUI();
+    showToast('隔空手势已开启 · 握拳收拢，张掌散开', 3000);
+    h.raf = requestAnimationFrame(handDetectTick);
+  } catch (err) {
+    const name = err && err.name;
+    const message = err && err.message;
+    stopHandTracking(true);
+    let text = '隔空手势启动失败，请再试一次';
+    if (name === 'NotAllowedError' || name === 'SecurityError') text = '需要摄像头权限 — 请在浏览器里允许后再开启隔空手势';
+    else if (name === 'NotFoundError' || name === 'OverconstrainedError') text = '没有找到可用的摄像头；手机请用前置摄像头再试';
+    else if (message === 'CAMERA_UNSUPPORTED') text = '这个浏览器不支持摄像头，请换用 Safari / Chrome / Edge 最新版';
+    showToast(text, 3400);
+  }
+}
+
+function stopHandTracking(silent = false) {
+  const h = state.hand;
+  h.starting = false;
+  h.runId = (h.runId || 0) + 1;
+  if (h.raf) { cancelAnimationFrame(h.raf); h.raf = 0; }
+  if (h.stream) {
+    for (const t of h.stream.getTracks()) { try { t.stop(); } catch (_) {} }
+    h.stream = null;
+  }
+  if (dom.handVideo) {
+    try { dom.handVideo.pause(); } catch (_) {}
+    dom.handVideo.srcObject = null;
+  }
+  if (h.detector) { try { h.detector.close(); } catch (_) {} h.detector = null; }
+  h.video = null;
+  h.active = false;
+  h.seen = false;
+  h.raw = null;
+  h.target = 0.5;
+  h.lastSeenAt = -1000;
+  h.mode = null;
+  h.expanded = false;
+  h.busy = false;
+  h.simulated = false;
+  if (dom.handCanvas) {
+    const ctx = dom.handCanvas.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, dom.handCanvas.width, dom.handCanvas.height);
+  }
+  if (dom.handPanel) {
+    dom.handPanel.classList.remove('is-on');
+    dom.handPanel.hidden = true;
+  }
+  setHandStatus('等待手掌入镜…', true);
+  syncHandUI();
+  hideGestureHud();
+  if (!silent) showToast('隔空手势已关闭', 1500);
+}
+
+function simulateHandOpen(v) {
+  // QA hook: feeds a hand-openness value without needing a physical camera.
+  const h = state.hand;
+  h.simulated = true;
+  h.active = true;
+  h.starting = false;
+  h.seen = true;
+  h.raw = clamp(Number(v) || 0, 0, 1);
+  h.target = h.raw;
+  h.lastSeenAt = state.time;
+  h.x = 0.5;
+  h.y = 0.5;
+  markInteract();
+  return h.target;
+}
+
+function computeHandOpenness(lm) {
+  const dist = (i, j) => Math.hypot(lm[i].x - lm[j].x, lm[i].y - lm[j].y);
+  const palm = dist(0, 9);
+  if (!(palm > 0.025)) return null;
+  const tips = [8, 12, 16, 20];
+  const pips = [6, 10, 14, 18];
+  let sum = 0;
+  let extended = 0;
+  for (let k = 0; k < 4; k++) {
+    sum += dist(0, tips[k]) / palm;
+    if (dist(0, tips[k]) > dist(0, pips[k]) * 1.10) extended++;
+  }
+  const spread = clamp((sum / 4 - 1.10) / (1.86 - 1.10), 0, 1);
+  const open = clamp(spread * 0.68 + (extended / 4) * 0.32, 0, 1);
+  return open < 0.16 ? 0 : open > 0.84 ? 1 : open;
+}
+
+function drawHandOverlay(lm) {
+  const cv = dom.handCanvas;
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  const W = cv.width;
+  const H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  if (!lm) return;
+  const P = (i) => [lm[i].x * W, lm[i].y * H];
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.shadowColor = 'rgba(242, 211, 160, 0.85)';
+  ctx.shadowBlur = 6;
+  ctx.strokeStyle = 'rgba(242, 211, 160, 0.82)';
+  ctx.lineWidth = 1.8;
+  for (const [a, b] of HAND_CONNECTIONS) {
+    const pa = P(a), pb = P(b);
+    ctx.beginPath();
+    ctx.moveTo(pa[0], pa[1]);
+    ctx.lineTo(pb[0], pb[1]);
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 8;
+  for (let i = 0; i < lm.length; i++) {
+    const p = P(i);
+    const tip = [4, 8, 12, 16, 20].includes(i);
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], tip ? 2.6 : 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = tip ? 'rgba(255, 240, 210, 0.96)' : 'rgba(242, 211, 160, 0.88)';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function updateHandStatus() {
+  const h = state.hand;
+  if (!h.seen) { setHandStatus('等待手掌入镜…', true); return; }
+  if (h.open > 0.66) setHandStatus('张掌 · 放  /  Star dust', false);
+  else if (h.open < 0.34) setHandStatus('握拳 · 收  /  Gather', false);
+  else setHandStatus('缓缓握拳或张掌…', false);
+}
+
+function handApplyLandmarks(lm) {
+  const h = state.hand;
+  if (h.simulated) return;
+  if (!lm) {
+    if (h.seen) {
+      h.seen = false;
+      setHandStatus('等待手掌入镜…', true);
+    }
+    drawHandOverlay(null);
+    return;
+  }
+  const raw = computeHandOpenness(lm);
+  if (raw === null) return;
+  h.seen = true;
+  h.lastSeenAt = state.time;
+  h.raw = h.raw === null ? raw : h.raw + (raw - h.raw) * 0.48;
+  h.target = clamp(h.raw, 0, 1);
+  // Mirror x so moving the hand to the viewer's right turns the tree the same way.
+  h.x = clamp(1 - (lm[0].x + lm[9].x) / 2, 0, 1);
+  h.y = clamp((lm[0].y + lm[9].y) / 2, 0, 1);
+  drawHandOverlay(lm);
+  updateHandStatus();
+}
+
+function handDetectTick(nowMs) {
+  const h = state.hand;
+  if (!h.active || !h.detector || !h.video) return;
+  h.raf = requestAnimationFrame(handDetectTick);
+  if (document.hidden) return;
+  if (nowMs - h.lastDetectAt < 55) return;
+  h.lastDetectAt = nowMs;
+  const v = h.video;
+  if (v.readyState < 2 || !v.videoWidth) return;
+  if (v.currentTime === h.lastVideoTime) return;
+  h.lastVideoTime = v.currentTime;
+  if (h.busy) return;
+  h.busy = true;
+  try {
+    const res = h.detector.detectForVideo(v, nowMs);
+    handApplyLandmarks(res && res.landmarks && res.landmarks.length ? res.landmarks[0] : null);
+  } catch (_err) {
+    // A dropped frame is harmless; the loop keeps trying while camera is active.
+  } finally {
+    h.busy = false;
+  }
+}
+
+function handOpenEvent() {
+  if (!state.revealed) return;
+  markInteract();
+  state.starEnergy = Math.max(state.starEnergy, 0.62);
+  const palette = state.theme.firework;
+  const spots = [[-3.8, 7.2, 1.7], [3.5, 8.5, 1.3], [0.2, 10.2, 0.5]];
+  spots.forEach((o, i) => {
+    fx.schedule(i * 0.16, () => spawnBurst(o, palette, {
+      pattern: i === 1 ? 'ring' : 'peony', count: 190, speed: 4.5, size: 5.3, crackle: true,
+    }));
+  });
+  sound.chime('firework');
+  vibrate([14, 28, 16]);
+  showGestureHud('放 · 星河散作星尘');
+  hideGestureHud(1200);
+}
+
+function handCloseEvent() {
+  if (!state.revealed) return;
+  markInteract();
+  triggerPulse([0, 6.2, 0], 0.9);
+  state.starEnergy = Math.max(state.starEnergy, 0.32);
+  sound.chime('tap');
+  vibrate(8);
+  showGestureHud('收 · 星光入怀');
+  hideGestureHud(1000);
+}
+
+function updateHand(dt) {
+  const h = state.hand;
+  if (!h.active) {
+    h.open += (0.5 - h.open) * Math.min(1, dt * 4);
+    if (Math.abs(h.open - 0.5) < 0.002) h.open = 0.5;
+    return;
+  }
+  if (h.simulated) {
+    h.seen = true;
+    h.lastSeenAt = state.time;
+  } else if (!h.seen && state.time - h.lastSeenAt > 1.4) {
+    h.target = 0.5;
+    if (h.mode) {
+      h.mode = null;
+      h.expanded = false;
+      updateHandStatus();
+    }
+  }
+  h.open += (h.target - h.open) * Math.min(1, dt * 6.5);
+  if (h.seen) {
+    if (h.open > 0.78 && h.mode !== 'open') {
+      h.mode = 'open';
+      h.expanded = true;
+      handOpenEvent();
+      updateHandStatus();
+    } else if (h.open < 0.24 && h.mode !== 'closed') {
+      h.mode = 'closed';
+      h.expanded = false;
+      handCloseEvent();
+      updateHandStatus();
+    }
+    if (!h.simulated) {
+      const dx = h.x - 0.5;
+      if (Math.abs(dx) > 0.17) {
+        const k = Math.min(1, (Math.abs(dx) - 0.17) / 0.28);
+        state.yawTarget -= Math.sign(dx) * k * 0.9 * dt;
+        state.lastInteract = state.time;
+      }
+    }
+  }
+}
+
+
+/* ---- 66-note.js ---- */
+/* ==========================================================================
+   A note for a friend — a shareable dedication carried by the link.
+   The note never touches the tree or local wish state; it lives in the URL
+   (?to=&from=&msg=), so a friend opens the link and reads it first thing.
+   ========================================================================== */
+
+const NOTE_DEFAULT = {
+  to: '远方的朋友',
+  from: 'LUMIÈRE',
+  msg: '愿今夜的星光，替你照亮来路。',
+};
+const NOTE_LIMITS = { to: 16, from: 16, msg: 90 };
+
+let noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: false, link: '' };
+let noteLastFocus = null;
+
+function cleanNoteText(value, max) {
+  const spaced = String(value == null ? '' : value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/\r/g, '');
+  return Array.from(spaced).slice(0, max).join('').trim();
+}
+
+function currentNote() {
+  return {
+    to: cleanNoteText(dom.noteToInput && dom.noteToInput.value, NOTE_LIMITS.to) || NOTE_DEFAULT.to,
+    from: cleanNoteText(dom.noteFromInput && dom.noteFromInput.value, NOTE_LIMITS.from) || NOTE_DEFAULT.from,
+    msg: cleanNoteText(dom.noteMsgInput && dom.noteMsgInput.value, NOTE_LIMITS.msg) || NOTE_DEFAULT.msg,
+  };
+}
+
+function noteFromUrl() {
+  let sp;
+  try { sp = new URLSearchParams(location.search); } catch (_) { return null; }
+  const hasAny = sp.has('to') || sp.has('from') || sp.has('msg');
+  if (!hasAny) return null;
+  const to = cleanNoteText(sp.get('to'), NOTE_LIMITS.to) || NOTE_DEFAULT.to;
+  const from = cleanNoteText(sp.get('from'), NOTE_LIMITS.from) || NOTE_DEFAULT.from;
+  const msg = cleanNoteText(sp.get('msg'), NOTE_LIMITS.msg) || NOTE_DEFAULT.msg;
+  return { to, from, msg, shared: true };
+}
+
+function syncNoteCard() {
+  const n = noteState;
+  if (dom.noteTo) dom.noteTo.textContent = n.to;
+  if (dom.noteMsg) dom.noteMsg.textContent = n.msg;
+  if (dom.noteFrom) dom.noteFrom.textContent = '— ' + n.from;
+  if (dom.noteCard) {
+    dom.noteCard.setAttribute('aria-label', `给朋友的寄语：致 ${n.to}，${n.msg}，点击读信或写一封`);
+    dom.noteCard.classList.toggle('is-shared', !!n.shared);
+  }
+}
+
+function syncNoteLetter() {
+  const n = currentNote();
+  if (dom.letterTo) dom.letterTo.textContent = n.to;
+  if (dom.letterBody) dom.letterBody.textContent = n.msg;
+  if (dom.letterSign) dom.letterSign.textContent = '— ' + n.from;
+  if (dom.noteCount) dom.noteCount.textContent = `${Array.from(dom.noteMsgInput.value).length} / ${NOTE_LIMITS.msg}`;
+}
+
+function syncNoteInputs() {
+  if (dom.noteToInput) dom.noteToInput.value = noteState.to;
+  if (dom.noteFromInput) dom.noteFromInput.value = noteState.from;
+  if (dom.noteMsgInput) dom.noteMsgInput.value = noteState.msg;
+  syncNoteLetter();
+}
+
+function persistNoteDraft() {
+  const n = currentNote();
+  storageSet('note', n);
+  noteState = { ...noteState, ...n };
+  syncNoteCard();
+  syncNoteLetter();
+}
+
+function openNoteDialog(fromLink = false) {
+  if (!dom.noteDialog || dom.noteDialog.open) return;
+  if (state.panelOpen) closePanel();
+  if (typeof cancelPointerInteraction === 'function') cancelPointerInteraction();
+  syncNoteInputs();
+  noteLastFocus = document.activeElement;
+  if (dom.noteLinkRow) dom.noteLinkRow.hidden = !noteState.link;
+  if (dom.noteLink) dom.noteLink.value = noteState.link || '';
+  dom.noteDialog.showModal();
+  if (fromLink) dom.noteDialog.classList.add('is-shared');
+  else dom.noteDialog.classList.remove('is-shared');
+  dom.noteClose.focus({ preventScroll: true });
+}
+
+function closeNoteDialog() {
+  if (dom.noteDialog && dom.noteDialog.open) dom.noteDialog.close();
+}
+
+async function copyNoteLink(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) { /* fall through to selection copy */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function shareNote() {
+  if (!dom.noteDialog) return;
+  const n = currentNote();
+  noteState = { ...noteState, ...n, shared: false };
+  persistNoteDraft();
+  let url;
+  try {
+    url = new URL(location.href);
+    url.searchParams.set('to', n.to);
+    url.searchParams.set('from', n.from);
+    url.searchParams.set('msg', n.msg);
+    url.hash = '';
+    history.replaceState(null, '', url.toString());
+    noteState.link = url.toString();
+  } catch (_) {
+    noteState.link = location.href;
+  }
+  if (dom.noteLinkRow) dom.noteLinkRow.hidden = false;
+  if (dom.noteLink) dom.noteLink.value = noteState.link;
+  const copied = await copyNoteLink(noteState.link);
+  if (copied) {
+    showToast('分享链接已复制 · 发给朋友吧', 2600);
+  } else {
+    showToast('链接已生成 · 请复制下方链接', 2600);
+    if (dom.noteLink) { dom.noteLink.focus({ preventScroll: true }); dom.noteLink.select(); }
+  }
+}
+
+function resetNote() {
+  noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: true, link: '' };
+  try { localStorage.removeItem('lumiere.note'); } catch (_) {}
+  try {
+    const url = new URL(location.href);
+    url.searchParams.delete('to');
+    url.searchParams.delete('from');
+    url.searchParams.delete('msg');
+    history.replaceState(null, '', url.toString());
+  } catch (_) {}
+  if (dom.noteLinkRow) dom.noteLinkRow.hidden = true;
+  if (dom.noteLink) dom.noteLink.value = '';
+  syncNoteInputs();
+  syncNoteCard();
+  showToast('已恢复默认寄语');
+}
+
+function initNote() {
+  if (!dom.noteDialog) return;
+  const fromUrl = noteFromUrl();
+  let saved = null;
+  try { saved = storageGet('note', null); } catch (_) {}
+  if (fromUrl) noteState = { ...fromUrl, autoOpened: false, link: '' };
+  else if (saved && typeof saved === 'object') {
+    noteState = {
+      to: cleanNoteText(saved.to, NOTE_LIMITS.to) || NOTE_DEFAULT.to,
+      from: cleanNoteText(saved.from, NOTE_LIMITS.from) || NOTE_DEFAULT.from,
+      msg: cleanNoteText(saved.msg, NOTE_LIMITS.msg) || NOTE_DEFAULT.msg,
+      shared: false, autoOpened: true, link: '',
+    };
+  } else {
+    noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: true, link: '' };
+  }
+  syncNoteCard();
+  syncNoteInputs();
+
+  if (dom.noteCard) dom.noteCard.addEventListener('click', () => openNoteDialog(false));
+  for (const input of [dom.noteToInput, dom.noteFromInput, dom.noteMsgInput]) {
+    if (input) input.addEventListener('input', persistNoteDraft);
+  }
+  if (dom.noteShare) dom.noteShare.addEventListener('click', shareNote);
+  if (dom.noteCopy) dom.noteCopy.addEventListener('click', async () => {
+    if (!dom.noteLink || !dom.noteLink.value) return;
+    const ok = await copyNoteLink(dom.noteLink.value);
+    showToast(ok ? '链接已复制' : '请长按选中链接复制', 1800);
+    if (ok) { dom.noteLink.focus({ preventScroll: true }); dom.noteLink.select(); }
+  });
+  if (dom.noteClear) dom.noteClear.addEventListener('click', resetNote);
+  if (dom.noteClose) dom.noteClose.addEventListener('click', closeNoteDialog);
+  dom.noteDialog.addEventListener('click', (e) => {
+    if (e.target === dom.noteDialog) closeNoteDialog();
+  });
+  dom.noteDialog.addEventListener('close', () => {
+    if (noteLastFocus && document.contains(noteLastFocus)) noteLastFocus.focus({ preventScroll: true });
+    else if (dom.noteCard) dom.noteCard.focus({ preventScroll: true });
+  });
+}
+
+function onRevealNote() {
+  if (!noteState.shared || noteState.autoOpened) return;
+  noteState.autoOpened = true;
+  let tries = 0;
+  const tick = () => {
+    tries += 1;
+    if (state.fatal || noteState.autoOpened === false) return;
+    const ready = state.assembly >= 0.985 || state.reducedMotion || tries > 120;
+    if (ready) {
+      if (!dom.noteDialog || dom.noteDialog.open) return;
+      openNoteDialog(true);
+      showToast('一封来自朋友的寄语，已为你展开', 2200);
+      return;
+    }
+    setTimeout(tick, 100);
+  };
+  setTimeout(tick, 500);
+}
+
+
 /* ---- 70-app.js ---- */
 /* ==========================================================================
    Application — camera, interaction choreography, wishes, UI wiring
@@ -4394,6 +5289,13 @@ const state = {
   fling: { yaw: 0, pitch: 0 },
   gestureHudTimer: 0,
   holdRingTimer: 0,
+  hand: {
+    active: false, starting: false, simulated: false,
+    open: 0.5, target: 0.5, raw: null,
+    seen: false, lastSeenAt: -1000, x: 0.5, y: 0.5,
+    expanded: false, lastDetectAt: 0, lastVideoTime: -1, busy: false,
+    stream: null, video: null, detector: null, raf: 0, runId: 0,
+  },
   lastInteract: -1000,
   basis: null,
   camDist: 22.4,
@@ -4427,6 +5329,10 @@ function cacheDom() {
   const ids = [
     'stage', 'ui', 'loader', 'loader-note', 'fallback', 'fallback-msg', 'fallback-retry',
     'gesture-hud', 'gesture-hud-text', 'hold-ring',
+    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status',
+    'note-card', 'note-to', 'note-msg', 'note-from', 'note-dialog', 'note-close', 'note-share',
+    'note-clear', 'note-copy', 'note-link-row', 'note-link', 'note-to-input', 'note-from-input',
+    'note-msg-input', 'note-count', 'letter-to', 'letter-body', 'letter-sign',
     'particle-count', 'stat-particles', 'stat-fps', 'clock', 'swatches', 'theme-cards',
     'panel', 'panel-toggle', 'panel-close', 'panel-backdrop', 'sound-top', 'about-open', 'about-dialog', 'about-close',
     'fullscreen-btn', 'glow', 'glow-out', 'snow', 'snow-out', 'orbit', 'orbit-out',
@@ -5351,6 +6257,7 @@ function onGlobalKeyDown(e) {
     return;
   }
   if (dom.aboutDialog && dom.aboutDialog.open) return;
+  if (dom.noteDialog && dom.noteDialog.open) return;
   if (typing) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -5362,6 +6269,7 @@ function onGlobalKeyDown(e) {
   }
 
   const key = e.key.toLowerCase();
+  if (key === 'g') { e.preventDefault(); toggleHand(); return; }
   if (key === 'f') { e.preventDefault(); fireShow(); return; }
   if (key === 's') { e.preventDefault(); toggleSound(); return; }
   if (key === 'r') { e.preventDefault(); replayAssembly(); return; }
@@ -5706,6 +6614,7 @@ function buildFrame(fxPacked) {
     hoverPoint: state.hoverPoint,
     starEnergy: state.starEnergy,
     starVisibility: assemblyStar,
+    handOpen: state.hand ? state.hand.open : 0.5,
     fx: fxPacked,
   };
 }
@@ -5725,6 +6634,7 @@ function loop(nowMs) {
   state.time += dt;
   state.realTime += rawDt;
 
+  if (typeof updateHand === 'function') updateHand(dt);
   updateCamera(dt);
   updateAssembly();
   updateHover(dt);
@@ -5761,6 +6671,7 @@ function reveal() {
   dom.loader.classList.add('is-hidden');
   setTimeout(() => dom.loader.setAttribute('aria-hidden', 'true'), 1100);
   state.lastInteract = -1000;
+  if (typeof onRevealNote === 'function') onRevealNote();
 }
 
 function fail(error) {
@@ -5948,6 +6859,8 @@ function init() {
   syncThemeUI();
   syncAllControls();
   bindUI();
+  if (typeof initNote === 'function') initNote();
+  if (typeof initHand === 'function') initHand();
   resizeRenderer();
   startClock();
   window.addEventListener('resize', onWindowResize, { passive: true });
@@ -5986,6 +6899,8 @@ function exposeLumiere() {
     closePanel,
     capturePoster,
     toggleSound,
+    toggleHand,
+    simulateHandOpen,
     debug() {
       return {
         revealed: state.revealed,
@@ -6010,6 +6925,13 @@ function exposeLumiere() {
         twoFinger: !!state.twoFinger,
         flingYaw: Math.round(state.fling.yaw * 1000) / 1000,
         hudVisible: dom.gestureHud ? dom.gestureHud.classList.contains('is-visible') : false,
+        hand: {
+          active: state.hand.active, starting: state.hand.starting, seen: state.hand.seen,
+          open: Math.round(state.hand.open * 1000) / 1000,
+          target: Math.round(state.hand.target * 1000) / 1000,
+          expanded: state.hand.expanded, simulated: state.hand.simulated, mode: state.hand.mode || null,
+        },
+        noteDialogOpen: dom.noteDialog ? dom.noteDialog.open : false,
       };
     },
   };
