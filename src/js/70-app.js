@@ -55,6 +55,7 @@ const state = {
     expanded: false, lastDetectAt: 0, lastVideoTime: -1, busy: false,
     lastEventAt: -1000, misses: 0, metrics: null,
     detectMs: 0, intervalMs: 36, errors: 0, delegate: '', coarse: false, savedQuality: null,
+    full: true,
     stream: null, video: null, detector: null, raf: 0, runId: 0,
   },
   lastInteract: -1000,
@@ -90,7 +91,7 @@ function cacheDom() {
   const ids = [
     'stage', 'ui', 'loader', 'loader-note', 'fallback', 'fallback-msg', 'fallback-retry',
     'gesture-hud', 'gesture-hud-text', 'hold-ring',
-    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status', 'hand-meter-fill',
+    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-expand', 'hand-video', 'hand-canvas', 'hand-status', 'hand-meter-fill',
     'note-card', 'note-to', 'note-msg', 'note-from', 'note-dialog', 'note-close', 'note-share',
     'note-share-link', 'note-clear', 'note-to-input', 'note-from-input',
     'note-msg-input', 'note-count', 'letter-to', 'letter-body', 'letter-sign',
@@ -1015,6 +1016,11 @@ function onGlobalKeyDown(e) {
       closePanel();
       return;
     }
+    if (state.hand.active && state.hand.full) {
+      e.preventDefault();
+      setHandFull(false);
+      return;
+    }
     if (typing) { t.blur(); return; }
     return;
   }
@@ -1697,6 +1703,7 @@ function exposeLumiere() {
           metrics: state.hand.metrics,
           detectMs: Math.round(state.hand.detectMs), intervalMs: state.hand.intervalMs,
           errors: state.hand.errors, delegate: state.hand.delegate, coarse: state.hand.coarse,
+          full: state.hand.full,
           videoSize: dom.handVideo ? [dom.handVideo.videoWidth, dom.handVideo.videoHeight] : null,
         },
         noteDialogOpen: dom.noteDialog ? dom.noteDialog.open : false,
