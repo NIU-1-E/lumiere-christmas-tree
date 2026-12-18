@@ -190,9 +190,15 @@
         <canvas id="hand-canvas" width="240" height="180" aria-hidden="true"></canvas>
         <span class="hand-local">LOCAL</span>
       </div>
-      <div class="hand-meta"><span class="hand-live" aria-hidden="true"></span><span id="hand-status">等待手掌入镜…</span></div>
-      <div class="hand-meter" aria-hidden="true"><i id="hand-meter-fill"></i></div>
-      <button id="hand-panel-close" type="button" aria-label="关闭隔空手势">×</button>
+      <div class="hand-console">
+        <span class="hand-full-tip">全屏感应 · 把手放在画面任意位置</span>
+        <div class="hand-meta"><span class="hand-live" aria-hidden="true"></span><span id="hand-status">等待手掌入镜…</span></div>
+        <div class="hand-meter" aria-hidden="true"><i id="hand-meter-fill"></i></div>
+        <div class="hand-controls">
+          <button id="hand-expand" type="button" aria-label="切换全屏感应">全屏感应</button>
+          <button id="hand-panel-close" type="button" aria-label="关闭隔空手势">×</button>
+        </div>
+      </div>
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
