@@ -62,6 +62,14 @@ function initHand() {
   if (!dom.handToggle) return;
   dom.handToggle.addEventListener('click', () => { toggleHand(); });
   if (dom.handPanelClose) dom.handPanelClose.addEventListener('click', () => stopHandTracking(false));
+  if (dom.handVideo) {
+    // Some mobile browsers hold the first frame until a tap. Tapping the preview
+    // is a reliable, low-cost way to resume the stream; detection no longer
+    // depends on requestVideoFrameCallback/currentTime so it keeps working too.
+    dom.handVideo.addEventListener('click', () => {
+      try { dom.handVideo.play().catch(() => {}); } catch (_) {}
+    });
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && (state.hand.active || state.hand.starting)) stopHandTracking(true);
   });
@@ -79,6 +87,12 @@ async function startHandTracking() {
   if (h.active || h.starting) return;
   h.starting = true;
   h.simulated = false;
+  const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 960;
+  h.coarse = coarse;
+  h.delegate = '';
+  h.detectMs = 0;
+  h.errors = 0;
+  h.intervalMs = coarse ? 44 : 34;
   syncHandUI();
 
   if (dom.handPanel) {
@@ -94,16 +108,32 @@ async function startHandTracking() {
     }
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+      video: {
+        facingMode: 'user',
+        width: { ideal: coarse ? 384 : 480 },
+        height: { ideal: coarse ? 288 : 360 },
+        frameRate: { ideal: coarse ? 24 : 30, max: 30 },
+      },
     });
     h.stream = stream;
+    // Hand tracking costs both CPU and GPU on a phone. Shave a little WebGL
+    // resolution while it is running; the full quality comes back on stop.
+    if (coarse && !h.savedQuality) {
+      h.savedQuality = { qualityScale: state.qualityScale, dprCap: state.dprCap };
+      state.qualityScale = Math.max(0.62, state.qualityScale * 0.82);
+      state.dprCap = Math.min(state.dprCap, 1.25);
+      if (typeof resizeRenderer === 'function') resizeRenderer();
+    }
     const video = dom.handVideo;
     h.video = video;
     video.muted = true;
     video.playsInline = true;
     video.setAttribute('playsinline', '');
     video.srcObject = stream;
-    try { await video.play(); } catch (_) { /* autoplay policies let a muted stream play */ }
+    const kickPlay = () => { if (video.paused) { try { video.play().catch(() => {}); } catch (_) {} } };
+    video.addEventListener('loadeddata', kickPlay, { once: true });
+    video.addEventListener('canplay', kickPlay, { once: true });
+    try { await video.play(); } catch (_) { kickPlay(); }
     setHandStatus('正在载入手势模型…', true);
     showToast('正在唤醒隔空手势…', 1600);
 
@@ -131,20 +161,25 @@ async function startHandTracking() {
     let detector = null;
     let lastErr = null;
     const bases = [loadedBase, ...HAND_VENDOR_CDN.filter((b) => b !== loadedBase), localBase];
+    // Prefer the CPU (XNNPACK) delegate everywhere: it is fast enough for one
+    // hand at 384–640 px and never fights the WebGL scene for the same GPU.
+    // GPU is kept only as a fallback, since its first inference can be very slow
+    // on some drivers while the shaders warm up.
+    const delegates = ['CPU', 'GPU'];
     for (const base of bases) {
       try {
         const vision = await mod.FilesetResolver.forVisionTasks(base + 'wasm');
         const modelPath = base + 'hand_landmarker.task';
-        try {
-          detector = await mod.HandLandmarker.createFromOptions(vision, {
-            ...opts, baseOptions: { modelAssetPath: modelPath, delegate: 'GPU' },
-          });
-        } catch (_gpuErr) {
-          detector = await mod.HandLandmarker.createFromOptions(vision, {
-            ...opts, baseOptions: { modelAssetPath: modelPath, delegate: 'CPU' },
-          });
+        for (const delegate of delegates) {
+          try {
+            detector = await mod.HandLandmarker.createFromOptions(vision, {
+              ...opts, baseOptions: { modelAssetPath: modelPath, delegate },
+            });
+            h.delegate = delegate;
+            break;
+          } catch (_delegateErr) { detector = null; }
         }
-        break;
+        if (detector) break;
       } catch (err) { lastErr = err; }
     }
     if (!detector) throw lastErr || new Error('MODEL_LOAD_FAILED');
@@ -162,6 +197,9 @@ async function startHandTracking() {
     h.raw = null;
     h.target = 0.5;
     h.lastDetectAt = 0;
+    h.intervalMs = coarse ? 44 : 34;
+    h.detectMs = 0;
+    h.errors = 0;
     h.lastVideoTime = -1;
     h.busy = false;
     h.mode = null;
@@ -172,6 +210,7 @@ async function startHandTracking() {
     h.runId = (h.runId || 0) + 1;
     setHandStatus('等待手掌入镜…', true);
     syncHandUI();
+    kickPlay();
     showToast('隔空手势已开启 · 握拳收拢，张掌散开', 3000);
     h.raf = requestAnimationFrame(handDetectTick);
   } catch (err) {
@@ -213,6 +252,14 @@ function stopHandTracking(silent = false) {
   h.lastEventAt = -1000;
   h.misses = 0;
   h.metrics = null;
+  h.errors = 0;
+  h.detectMs = 0;
+  if (h.savedQuality) {
+    if (typeof state.qualityScale === 'number') state.qualityScale = h.savedQuality.qualityScale;
+    state.dprCap = h.savedQuality.dprCap;
+    h.savedQuality = null;
+    if (typeof resizeRenderer === 'function') resizeRenderer();
+  }
   if (dom.handCanvas) {
     const ctx = dom.handCanvas.getContext('2d');
     if (ctx) ctx.clearRect(0, 0, dom.handCanvas.width, dom.handCanvas.height);
@@ -306,13 +353,14 @@ function drawHandOverlay(lm) {
 
 function updateHandStatus() {
   const h = state.hand;
+  if (dom.handPanel) {
+    dom.handPanel.classList.toggle('is-open', h.seen && h.open > HAND_OPEN_ENTER);
+    dom.handPanel.classList.toggle('is-closed', h.seen && h.open < HAND_CLOSE_ENTER);
+  }
   if (!h.seen) { setHandStatus('等待手掌入镜…', true); return; }
   if (h.open > HAND_OPEN_ENTER) setHandStatus('张掌 · 放  /  Star dust', false);
   else if (h.open < HAND_CLOSE_ENTER) setHandStatus('握拳 · 收  /  Gather', false);
   else setHandStatus('缓缓握拳或张掌…', false);
-  if (dom.handMeterFill) dom.handMeterFill.style.transform = `scaleX(${h.open.toFixed(3)})`;
-  if (dom.handPanel) dom.handPanel.classList.toggle('is-open', h.open > HAND_OPEN_ENTER);
-  if (dom.handPanel) dom.handPanel.classList.toggle('is-closed', h.open < HAND_CLOSE_ENTER);
 }
 
 function handApplyLandmarks(lm) {
@@ -321,7 +369,7 @@ function handApplyLandmarks(lm) {
   if (!lm) {
     // Small tracking gaps are normal at 20–30 fps. Keep the last pose for a
     // quarter second before showing "waiting" or dropping the overlay.
-    if (h.seen && state.time - h.lastSeenAt > 0.30) {
+    if (h.seen && state.time - h.lastSeenAt > 0.55) {
       h.seen = false;
       setHandStatus('等待手掌入镜…', true);
       drawHandOverlay(null);
@@ -333,7 +381,7 @@ function handApplyLandmarks(lm) {
   h.seen = true;
   h.lastSeenAt = state.time;
   h.misses = 0;
-  h.raw = h.raw === null ? raw : h.raw + (raw - h.raw) * 0.64;
+  h.raw = h.raw === null ? raw : h.raw + (raw - h.raw) * 0.58;
   h.target = clamp(h.raw, 0, 1);
   // Mirror x so moving the hand to the viewer's right turns the tree the same way.
   h.x = clamp(1 - (lm[0].x + lm[9].x) / 2, 0, 1);
@@ -347,19 +395,30 @@ function handDetectTick(nowMs) {
   if (!h.active || !h.detector || !h.video) return;
   h.raf = requestAnimationFrame(handDetectTick);
   if (document.hidden) return;
-  if (nowMs - h.lastDetectAt < HAND_DETECT_INTERVAL_MS) return;
+  if (nowMs - h.lastDetectAt < (h.intervalMs || HAND_DETECT_INTERVAL_MS)) return;
   h.lastDetectAt = nowMs;
   const v = h.video;
   if (v.readyState < 2 || !v.videoWidth) return;
-  if (v.currentTime === h.lastVideoTime) return;
+  // Do not gate on video.currentTime: some mobile browsers freeze the clock
+  // while still presenting frames. Keep playing if paused, and detect anyway.
+  if (v.paused) { try { v.play().catch(() => {}); } catch (_) {} }
   h.lastVideoTime = v.currentTime;
   if (h.busy) return;
   h.busy = true;
+  const startedAt = performance.now();
   try {
     const res = h.detector.detectForVideo(v, nowMs);
+    const cost = performance.now() - startedAt;
+    h.detectMs = h.detectMs ? h.detectMs * 0.82 + cost * 0.18 : cost;
+    // Adaptive pacing: leave breathing room for WebGL rendering when inference
+    // is slow, and run near 28–30 fps when the device is fast.
+    h.intervalMs = clamp(Math.round(h.detectMs * 1.25 + 12), 30, 92);
+    h.errors = 0;
     handApplyLandmarks(res && res.landmarks && res.landmarks.length ? res.landmarks[0] : null);
-  } catch (_err) {
-    // A dropped frame is harmless; the loop keeps trying while camera is active.
+  } catch (err) {
+    h.errors = (h.errors || 0) + 1;
+    if (h.errors === 1 || h.errors % 30 === 0) console.warn('hand detect error', err);
+    if (h.errors >= 4) setHandStatus('识别遇到问题 · 点关闭后重试', false);
   } finally {
     h.busy = false;
   }
@@ -396,8 +455,9 @@ function handCloseEvent() {
 function updateHand(dt) {
   const h = state.hand;
   if (!h.active) {
-    h.open += (0.5 - h.open) * Math.min(1, dt * 4);
+    h.open += (0.5 - h.open) * Math.min(1, dt * 7);
     if (Math.abs(h.open - 0.5) < 0.002) h.open = 0.5;
+    if (dom.handMeterFill) dom.handMeterFill.style.transform = `scaleX(${clamp(h.open, 0, 1).toFixed(3)})`;
     return;
   }
   if (h.simulated) {
@@ -411,7 +471,9 @@ function updateHand(dt) {
       updateHandStatus();
     }
   }
-  h.open += (h.target - h.open) * Math.min(1, dt * 11);
+  h.open += (h.target - h.open) * Math.min(1, dt * 14);
+  // Keep the openness bar alive every frame, even across brief tracking gaps.
+  if (dom.handMeterFill) dom.handMeterFill.style.transform = `scaleX(${clamp(h.open, 0, 1).toFixed(3)})`;
   if (h.seen) {
     updateHandStatus();
     if (h.open > HAND_OPEN_ENTER && h.mode !== 'open') {
@@ -437,7 +499,7 @@ function updateHand(dt) {
         state.lastInteract = state.time;
       }
     }
-  } else if (dom.handMeterFill) {
-    dom.handMeterFill.style.transform = 'scaleX(0.5)';
+  } else if (dom.handPanel) {
+    dom.handPanel.classList.remove('is-open', 'is-closed');
   }
 }
