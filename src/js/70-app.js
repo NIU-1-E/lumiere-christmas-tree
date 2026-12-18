@@ -53,6 +53,7 @@ const state = {
     open: 0.5, target: 0.5, raw: null,
     seen: false, lastSeenAt: -1000, x: 0.5, y: 0.5,
     expanded: false, lastDetectAt: 0, lastVideoTime: -1, busy: false,
+    lastEventAt: -1000, misses: 0, metrics: null,
     stream: null, video: null, detector: null, raf: 0, runId: 0,
   },
   lastInteract: -1000,
@@ -88,7 +89,7 @@ function cacheDom() {
   const ids = [
     'stage', 'ui', 'loader', 'loader-note', 'fallback', 'fallback-msg', 'fallback-retry',
     'gesture-hud', 'gesture-hud-text', 'hold-ring',
-    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status',
+    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status', 'hand-meter-fill',
     'note-card', 'note-to', 'note-msg', 'note-from', 'note-dialog', 'note-close', 'note-share',
     'note-clear', 'note-copy', 'note-link-row', 'note-link', 'note-to-input', 'note-from-input',
     'note-msg-input', 'note-count', 'letter-to', 'letter-body', 'letter-sign',
@@ -1689,6 +1690,8 @@ function exposeLumiere() {
           open: Math.round(state.hand.open * 1000) / 1000,
           target: Math.round(state.hand.target * 1000) / 1000,
           expanded: state.hand.expanded, simulated: state.hand.simulated, mode: state.hand.mode || null,
+          raw: state.hand.raw === null ? null : Math.round(state.hand.raw * 1000) / 1000,
+          metrics: state.hand.metrics,
         },
         noteDialogOpen: dom.noteDialog ? dom.noteDialog.open : false,
       };
