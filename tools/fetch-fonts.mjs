@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
-const files = ['src/template.html','src/js/10-themes.js','src/js/70-app.js','src/js/50-fx.js'];
+const files = ['src/template.html','src/js/10-themes.js','src/js/70-app.js','src/js/50-fx.js','src/js/65-hand.js','src/js/66-note.js','src/js/67-card.js'];
 let all = '';
 for (const f of files) all += await fs.readFile('D:/ps/1/particle-christmas-tree/' + f, 'utf8');
 const cjk = [...new Set([...all].filter(ch => ch.codePointAt(0) > 0x2E7F || '·—…「」『』，。；：！？（）《》“”‘’、'.includes(ch)))].join('');
