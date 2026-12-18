@@ -1521,3 +1521,69 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .note-card { left: 16px; right: auto; width: min(310px, 38vw); bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   .hand-panel { left: 16px; bottom: calc(114px + env(safe-area-inset-bottom, 0px)); width: 100px; }
 }
+
+/* ---- generated note image preview --------------------------------------- */
+.note-url-link {
+  display: block;
+  margin: 11px auto 0;
+  padding: 4px 6px;
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  text-align: center;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  transition: color 0.25s;
+}
+.note-url-link:hover { color: var(--accent); }
+.card-dialog { width: min(660px, calc(100vw - 28px)); }
+.card-dialog .dialog-lead { margin-bottom: 12px; }
+.card-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+#note-card-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(64vh, 900px);
+  border: 1px solid rgba(246, 239, 223, 0.17);
+  border-radius: 15px;
+  background: #031014;
+  box-shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+.card-longpress-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.card-longpress-tip::before { content: '↓'; color: var(--accent); font-size: 11px; }
+.card-longpress-tip:hover { color: var(--ivory); border-color: var(--hair-strong); }
+.card-actions { flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 600px) {
+  .card-dialog .dialog-inner { padding: 22px 14px 18px; }
+  .card-dialog .dialog-lead { margin-bottom: 10px; }
+  #note-card-img { max-height: 59vh; border-radius: 12px; }
+  .card-preview-wrap { gap: 6px; margin-bottom: 11px; }
+  .card-longpress-tip { font-size: 9px; padding: 4px 9px; }
+  .card-actions { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .card-actions .dialog-sign { text-align: center; }
+  .card-dialog .note-buttons { display: flex; flex-wrap: wrap; justify-content: stretch; gap: 6px; }
+  .card-dialog #note-card-save { flex: 1.3; }
+  .card-dialog #note-card-share { flex: 1; }
+  .card-dialog #note-card-back { order: 3; flex: 1 0 100%; }
+  .note-url-link { font-size: 9.5px; margin-top: 9px; }
+}
