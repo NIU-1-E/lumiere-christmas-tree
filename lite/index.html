@@ -1608,6 +1608,146 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .note-url-link { font-size: 9.5px; margin-top: 9px; }
 }
 
+/* ---- full-screen hand sensing ------------------------------------------- */
+.hand-console { min-width: 0; }
+.hand-full-tip { display: none; }
+.hand-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 7px; }
+#hand-expand {
+  padding: 3px 8px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--accent);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+#hand-expand:hover { border-color: var(--accent); background: rgba(255, 255, 255, 0.055); }
+.hand-controls #hand-panel-close { position: static; right: auto; top: auto; flex: none; width: 23px; height: 23px; font-size: 14px; }
+
+body.is-hand-full .hero,
+body.is-hand-full .left-rail,
+body.is-hand-full .tuner,
+body.is-hand-full .hints,
+body.is-hand-full .note-card,
+body.is-hand-full .spine {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(10px);
+}
+body.is-hand-full .hero { transform: none; }
+body.is-hand-full .hand-panel { pointer-events: none; }
+body.is-hand-full .topbar { z-index: 46; }
+body.is-hand-full .topbar .top-actions { opacity: 1; }
+
+.hand-panel.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hand-panel.is-full .hand-view {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.hand-panel.is-full .hand-view video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0.14;
+  filter: saturate(0.62) brightness(0.9) contrast(1.02);
+  transform: scaleX(-1);
+  z-index: 0;
+}
+.hand-panel.is-full .hand-view canvas { z-index: 2; object-fit: fill; opacity: 0.96; filter: drop-shadow(0 0 5px rgba(242, 211, 160, 0.38)); }
+.hand-panel.is-full .hand-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 50% 45%, rgba(2, 8, 12, 0) 0%, rgba(2, 8, 12, 0.08) 62%, rgba(2, 8, 12, 0.48) 100%),
+    linear-gradient(180deg, rgba(2, 8, 12, 0.16) 0%, rgba(2, 8, 12, 0) 20%, rgba(2, 8, 12, 0) 68%, rgba(2, 8, 12, 0.58) 100%);
+}
+.hand-panel.is-full .hand-local {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  right: 16px;
+  z-index: 4;
+  padding: 3px 7px;
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+  background: rgba(5, 16, 20, 0.68);
+}
+.hand-panel.is-full .hand-console {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 45;
+  width: min(560px, calc(100vw - 22px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "tip tip" "meta controls" "meter meter";
+  gap: 7px 12px;
+  padding: 11px 14px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+  border-radius: 18px;
+  background: rgba(5, 16, 20, 0.86);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  backdrop-filter: blur(22px) saturate(130%);
+  box-shadow: 0 24px 70px -20px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  pointer-events: auto;
+}
+.hand-panel.is-full .hand-full-tip {
+  display: block;
+  grid-area: tip;
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hand-panel.is-full .hand-meta { grid-area: meta; padding: 0; font-size: 11.5px; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hand-panel.is-full .hand-meter { grid-area: meter; margin: 2px 0 0; height: 6px; border-radius: 5px; }
+.hand-panel.is-full .hand-meter i { border-radius: 5px; }
+.hand-panel.is-full .hand-controls { grid-area: controls; margin: 0; gap: 6px; align-self: center; }
+.hand-panel.is-full #hand-expand { min-height: 30px; padding: 0 11px; font-size: 9.5px; background: rgba(255, 255, 255, 0.035); }
+.hand-panel.is-full .hand-controls #hand-panel-close { width: 30px; height: 30px; font-size: 17px; }
+
+@media (max-width: 600px) {
+  .hand-panel.is-full .hand-console { width: calc(100vw - 18px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 10px 12px 11px; gap: 6px 10px; border-radius: 16px; }
+  .hand-panel.is-full .hand-full-tip { font-size: 8.5px; }
+  .hand-panel.is-full .hand-meta { font-size: 10.5px; }
+  .hand-panel.is-full .hand-local { top: calc(env(safe-area-inset-top, 0px) + 58px); right: 12px; }
+  body.is-hand-full .topbar .top-actions { opacity: 1; }
+}
+
   </style>
 </head>
 <body class="is-loading" data-theme="midnight">
@@ -1782,9 +1922,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <canvas id="hand-canvas" width="240" height="180" aria-hidden="true"></canvas>
         <span class="hand-local">LOCAL</span>
       </div>
-      <div class="hand-meta"><span class="hand-live" aria-hidden="true"></span><span id="hand-status">等待手掌入镜…</span></div>
-      <div class="hand-meter" aria-hidden="true"><i id="hand-meter-fill"></i></div>
-      <button id="hand-panel-close" type="button" aria-label="关闭隔空手势">×</button>
+      <div class="hand-console">
+        <span class="hand-full-tip">全屏感应 · 把手放在画面任意位置</span>
+        <div class="hand-meta"><span class="hand-live" aria-hidden="true"></span><span id="hand-status">等待手掌入镜…</span></div>
+        <div class="hand-meter" aria-hidden="true"><i id="hand-meter-fill"></i></div>
+        <div class="hand-controls">
+          <button id="hand-expand" type="button" aria-label="切换全屏感应">全屏感应</button>
+          <button id="hand-panel-close" type="button" aria-label="关闭隔空手势">×</button>
+        </div>
+      </div>
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -5083,8 +5229,10 @@ function setHandStatus(text, waiting) {
 
 function initHand() {
   if (!dom.handToggle) return;
+  state.hand.full = storageGet('handFull', true) !== false;
   dom.handToggle.addEventListener('click', () => { toggleHand(); });
   if (dom.handPanelClose) dom.handPanelClose.addEventListener('click', () => stopHandTracking(false));
+  if (dom.handExpand) dom.handExpand.addEventListener('click', () => setHandFull(!state.hand.full));
   if (dom.handVideo) {
     // Some mobile browsers hold the first frame until a tap. Tapping the preview
     // is a reliable, low-cost way to resume the stream; detection no longer
@@ -5099,6 +5247,20 @@ function initHand() {
   syncHandUI();
 }
 
+function setHandFull(on, save = true) {
+  const h = state.hand;
+  h.full = !!on;
+  if (save) { try { storageSet('handFull', h.full); } catch (_) {} }
+  if (dom.handPanel) dom.handPanel.classList.toggle('is-full', h.full);
+  document.body.classList.toggle('is-hand-full', h.full && !!(h.active || h.starting));
+  if (dom.handExpand) {
+    dom.handExpand.textContent = h.full ? '缩成小窗' : '全屏感应';
+    dom.handExpand.setAttribute('aria-label', h.full ? '缩小手势感应窗' : '切换全屏感应');
+    dom.handExpand.title = h.full ? '缩成小窗（摄像头继续工作）' : '全屏感应';
+  }
+  if (h.active) updateHandStatus();
+}
+
 async function toggleHand() {
   if (state.hand.starting) return;
   if (state.hand.active) stopHandTracking(false);
@@ -5110,6 +5272,7 @@ async function startHandTracking() {
   if (h.active || h.starting) return;
   h.starting = true;
   h.simulated = false;
+  h.full = storageGet('handFull', true) !== false;
   const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 960;
   h.coarse = coarse;
   h.delegate = '';
@@ -5120,7 +5283,10 @@ async function startHandTracking() {
 
   if (dom.handPanel) {
     dom.handPanel.hidden = false;
-    requestAnimationFrame(() => dom.handPanel.classList.add('is-on'));
+    requestAnimationFrame(() => {
+      dom.handPanel.classList.add('is-on');
+      setHandFull(h.full, false);
+    });
     setHandStatus('正在唤醒摄像头…', true);
   }
 
@@ -5231,7 +5397,8 @@ async function startHandTracking() {
     h.misses = 0;
     h.metrics = null;
     h.runId = (h.runId || 0) + 1;
-    setHandStatus('等待手掌入镜…', true);
+    setHandFull(h.full, false);
+    setHandStatus(h.full ? '请把手放进画面任意位置…' : '等待手掌入镜…', true);
     syncHandUI();
     kickPlay();
     showToast('隔空手势已开启 · 握拳收拢，张掌散开', 3000);
@@ -5289,8 +5456,10 @@ function stopHandTracking(silent = false) {
   }
   if (dom.handPanel) {
     dom.handPanel.classList.remove('is-on');
+    dom.handPanel.classList.remove('is-full');
     dom.handPanel.hidden = true;
   }
+  document.body.classList.remove('is-hand-full');
   setHandStatus('等待手掌入镜…', true);
   syncHandUI();
   hideGestureHud();
@@ -5380,7 +5549,7 @@ function updateHandStatus() {
     dom.handPanel.classList.toggle('is-open', h.seen && h.open > HAND_OPEN_ENTER);
     dom.handPanel.classList.toggle('is-closed', h.seen && h.open < HAND_CLOSE_ENTER);
   }
-  if (!h.seen) { setHandStatus('等待手掌入镜…', true); return; }
+  if (!h.seen) { setHandStatus(h.full ? '请把手放进画面任意位置…' : '等待手掌入镜…', true); return; }
   if (h.open > HAND_OPEN_ENTER) setHandStatus('张掌 · 放  /  Star dust', false);
   else if (h.open < HAND_CLOSE_ENTER) setHandStatus('握拳 · 收  /  Gather', false);
   else setHandStatus('缓缓握拳或张掌…', false);
@@ -5394,7 +5563,7 @@ function handApplyLandmarks(lm) {
     // quarter second before showing "waiting" or dropping the overlay.
     if (h.seen && state.time - h.lastSeenAt > 0.55) {
       h.seen = false;
-      setHandStatus('等待手掌入镜…', true);
+      setHandStatus(h.full ? '请把手放进画面任意位置…' : '等待手掌入镜…', true);
       drawHandOverlay(null);
     }
     return;
@@ -6360,6 +6529,7 @@ const state = {
     expanded: false, lastDetectAt: 0, lastVideoTime: -1, busy: false,
     lastEventAt: -1000, misses: 0, metrics: null,
     detectMs: 0, intervalMs: 36, errors: 0, delegate: '', coarse: false, savedQuality: null,
+    full: true,
     stream: null, video: null, detector: null, raf: 0, runId: 0,
   },
   lastInteract: -1000,
@@ -6395,7 +6565,7 @@ function cacheDom() {
   const ids = [
     'stage', 'ui', 'loader', 'loader-note', 'fallback', 'fallback-msg', 'fallback-retry',
     'gesture-hud', 'gesture-hud-text', 'hold-ring',
-    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status', 'hand-meter-fill',
+    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-expand', 'hand-video', 'hand-canvas', 'hand-status', 'hand-meter-fill',
     'note-card', 'note-to', 'note-msg', 'note-from', 'note-dialog', 'note-close', 'note-share',
     'note-share-link', 'note-clear', 'note-to-input', 'note-from-input',
     'note-msg-input', 'note-count', 'letter-to', 'letter-body', 'letter-sign',
@@ -7320,6 +7490,11 @@ function onGlobalKeyDown(e) {
       closePanel();
       return;
     }
+    if (state.hand.active && state.hand.full) {
+      e.preventDefault();
+      setHandFull(false);
+      return;
+    }
     if (typing) { t.blur(); return; }
     return;
   }
@@ -8002,6 +8177,7 @@ function exposeLumiere() {
           metrics: state.hand.metrics,
           detectMs: Math.round(state.hand.detectMs), intervalMs: state.hand.intervalMs,
           errors: state.hand.errors, delegate: state.hand.delegate, coarse: state.hand.coarse,
+          full: state.hand.full,
           videoSize: dom.handVideo ? [dom.handVideo.videoWidth, dom.handVideo.videoHeight] : null,
         },
         noteDialogOpen: dom.noteDialog ? dom.noteDialog.open : false,
