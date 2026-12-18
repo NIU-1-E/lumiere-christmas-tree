@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#02070d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LUMIÈRE">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="LUMIÈRE · 把心愿，留在冬夜。一座由 66,821 粒微光长成的实时粒子冷杉，可拖动环绕、双指旋转、轻点与长按绽放烟花。">
+  <meta name="color-scheme" content="dark">
+  <title>把心愿，留在冬夜 · LUMIÈRE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23050f13'/%3E%3Cpath d='M12 2.5c.6 5.4 4.1 8.9 9.5 9.5-5.4.6-8.9 4.1-9.5 9.5-.6-5.4-4.1-8.9-9.5-9.5 5.4-.6 8.9-4.1 9.5-9.5Z' fill='%23f2d3a0'/%3E%3C/svg%3E">
+  <style>
+/*__FONTS__*/
+/*__CSS__*/
+  </style>
+</head>
+<body class="is-loading" data-theme="midnight">
+  <canvas id="stage" tabindex="-1" aria-label="由数万粒微光构成的粒子圣诞树，置于结霜的冬夜湖畔。可拖动环绕、滚轮缩放、轻点夜空绽放烟花。"></canvas>
+  <div class="atmosphere" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="ui" class="ui">
+    <header class="topbar">
+      <div class="brand" aria-label="LUMIÈRE · Noël MMXXVI">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.2c.75 6.3 4.5 10.05 10.8 10.8-6.3.75-10.05 4.5-10.8 10.8C11.25 16.5 7.5 12.75 1.2 12 7.5 11.25 11.25 7.5 12 1.2Z" fill="currentColor"/></svg>
+        <span class="brand-word">LUMIÈRE</span>
+        <span class="brand-rule" aria-hidden="true"></span>
+        <span class="brand-sub">NOËL · MMXXVI</span>
+      </div>
+      <div class="top-actions">
+        <span class="top-clock" id="clock">冬夜 · 00:00</span>
+        <button id="sound-top" class="icon-text" type="button" aria-pressed="false" aria-label="开启生成式音景" title="生成式音景 (S)">
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="btn-label">音景</span>
+        </button>
+        <button id="about-open" class="icon-btn" type="button" aria-label="关于与操作说明" title="关于与操作说明">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M7.9 7.8c.1-1.2.9-2 2.2-2 1.25 0 2.1.78 2.1 1.88 0 1.45-1.2 1.9-1.95 2.3-.25.14-.36.38-.36.85" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="10" cy="13.95" r=".88" fill="currentColor"/></svg>
+        </button>
+        <button id="fullscreen-btn" class="icon-btn" type="button" aria-label="进入全屏" title="全屏">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5V3.5h4M16.5 7.5V3.5h-4M3.5 12.5v4h4M16.5 12.5v4h-4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="spine" aria-hidden="true">UNE NUIT D’HIVER · LUMIÈRE · MMXXVI</div>
+
+    <main id="main" class="hero">
+      <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>星夜限定 · WINTER SOLSTICE</p>
+      <h1><span class="h1-line">把心愿，</span><span class="h1-line h1-warm">留在冬夜</span></h1>
+      <p class="latin">A wish the winter keeps.</p>
+      <p class="lede">雪会落满来路，而光会记得你。<br><span>一座由 <strong id="particle-count">64,000</strong> 粒微光长成的冷杉，在结霜的湖畔为你亮起。</span></p>
+      <div class="hints" aria-hidden="true">
+        <span class="hint-desktop"><i>拖拽</i> 环绕</span>
+        <span class="hint-desktop"><i>滚轮</i> 缩放</span>
+        <span class="hint-desktop"><i>轻点夜景</i> 放烟花</span>
+        <span class="hint-desktop"><i>空格</i> 停驻流光</span>
+        <span class="hint-desktop"><i>长按</i> 绽放</span>
+        <span class="hint-touch"><i>单指</i> 环绕</span>
+        <span class="hint-touch"><i>双指</i> 缩放 · 旋转</span>
+        <span class="hint-touch"><i>双指轻点</i> 归位</span>
+        <span class="hint-touch"><i>长按</i> 绽放</span>
+        <span class="hint-touch"><i>轻点</i> 放烟花</span>
+      </div>
+    </main>
+
+    <div class="left-rail">
+      <div class="view-tools" role="group" aria-label="镜头控制">
+        <button id="zoom-out" type="button" aria-label="镜头拉远" title="镜头拉远 (−)">−</button>
+        <button id="zoom-readout" type="button" aria-label="重置镜头" title="重置镜头 (0)">100%</button>
+        <button id="zoom-in" type="button" aria-label="镜头拉近" title="镜头拉近 (+)">+</button>
+        <span class="tool-rule" aria-hidden="true"></span>
+        <button id="view-reset" type="button" aria-label="重置镜头角度" title="重置镜头 (0)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 9.6a6.2 6.2 0 1 1-1.8-4.3M16.2 3.8v4.2H12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="stats" aria-hidden="true">
+        <span><i class="live-dot"></i><span id="stat-fps">60</span> FPS</span>
+        <span><span id="stat-particles">64,000</span> 光粒</span>
+        <span>WEBGL 2</span>
+      </div>
+    </div>
+
+    <div class="tuner">
+      <div class="swatches" id="swatches" role="group" aria-label="切换夜色主题"></div>
+      <span class="tuner-rule" aria-hidden="true"></span>
+      <button id="panel-toggle" class="tuner-btn" type="button" aria-expanded="false" aria-controls="panel">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M14 6h3M3 14h3M9 14h8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12.5" cy="6" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="7.5" cy="14" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        <span>星夜配方</span>
+      </button>
+    </div>
+
+    <div id="panel-backdrop" class="panel-backdrop" hidden></div>
+
+    <aside id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" aria-hidden="true" inert>
+      <div class="panel-head">
+        <div>
+          <p class="micro">ATELIER · 01</p>
+          <h2 id="panel-title">调制今夜的星夜</h2>
+        </div>
+        <button id="panel-close" class="icon-btn small" type="button" aria-label="关闭星夜配方" title="关闭 (Esc)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <section class="panel-section" aria-labelledby="palette-title">
+        <div class="section-head">
+          <span class="section-title" id="palette-title">换一袭夜色</span>
+          <span class="section-en">PALETTE</span>
+        </div>
+        <div id="theme-cards" class="theme-cards"></div>
+      </section>
+
+      <section class="panel-section" aria-label="光线与气候">
+        <div class="slider-row">
+          <label for="glow">辉光 <small>BLOOM</small></label>
+          <output id="glow-out" for="glow">60%</output>
+          <input class="range" id="glow" type="range" min="0" max="100" value="60" step="1">
+        </div>
+        <div class="slider-row">
+          <label for="snow">落雪 <small>SNOWFALL</small></label>
+          <output id="snow-out" for="snow">70%</output>
+          <input class="range" id="snow" type="range" min="0" max="100" value="70" step="1">
+        </div>
+        <div class="slider-row">
+          <label for="orbit">环绕 <small>ORBIT SPEED</small></label>
+          <output id="orbit-out" for="orbit">38%</output>
+          <input class="range" id="orbit" type="range" min="0" max="100" value="38" step="1">
+        </div>
+      </section>
+
+      <section class="panel-section toggles" aria-label="氛围开关">
+        <button class="switch-row" type="button" role="switch" aria-checked="true" data-toggle="autoRotate">
+          <span class="switch-copy"><span class="switch-name">自动环绕</span><span class="switch-desc">让镜头缓缓绕过冷杉</span></span>
+          <span class="switch" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="switch-row" type="button" role="switch" aria-checked="true" data-toggle="aurora">
+          <span class="switch-copy"><span class="switch-name">远天极光</span><span class="switch-desc">树后一道低饱和的呼吸</span></span>
+          <span class="switch" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="switch-row" type="button" role="switch" aria-checked="true" data-toggle="mirror">
+          <span class="switch-copy"><span class="switch-name">冰湖倒影</span><span class="switch-desc">更冷、更碎、更安静的倒影</span></span>
+          <span class="switch" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="switch-row" type="button" role="switch" aria-checked="false" data-toggle="sound">
+          <span class="switch-copy"><span class="switch-name">生成式音景</span><span class="switch-desc">风、长音与玻璃钟声</span></span>
+          <span class="switch" aria-hidden="true"><i></i></span>
+        </button>
+      </section>
+
+      <div class="panel-actions">
+        <button id="capture-btn" class="btn-primary" type="button" title="保存当前星夜为 2× 高清 PNG (P)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 6.6h2.4l1.15-2h6.5l1.15 2h2.4v9H3.2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="10" cy="11" r="2.55" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          捕捉星夜
+        </button>
+        <button id="replay-btn" class="btn-secondary" type="button" title="让星尘重新聚成冷杉 (R)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 9.8a6.2 6.2 0 1 1-1.8-4.3M16.2 4v4.2H12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          重聚星尘
+        </button>
+      </div>
+      <div class="panel-foot">
+        <span>全部画面由实时着色器生长而成</span>
+        <button id="defaults-btn" type="button">恢复默认</button>
+      </div>
+    </aside>
+
+    <div id="gesture-hud" class="gesture-hud" aria-hidden="true">
+      <span class="gesture-hud-icon">✦</span>
+      <span id="gesture-hud-text">双指缩放</span>
+    </div>
+    <div id="hold-ring" class="hold-ring" aria-hidden="true" hidden>
+      <svg viewBox="0 0 68 68" aria-hidden="true"><circle class="hold-track" cx="34" cy="34" r="26"/><circle class="hold-arc" cx="34" cy="34" r="26"/></svg>
+      <span>✦</span>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <dialog id="about-dialog" class="dialog" aria-labelledby="about-title">
+    <div class="dialog-inner">
+      <p class="micro">A NOTE FROM THE NIGHT · 冬夜手记</p>
+      <h2 id="about-title">这场星夜，只为你亮起</h2>
+      <p class="dialog-lead">冷杉、极光、雪与钟声都由你的浏览器实时生成。没有贴图，没有视频，也没有外部素材——这一夜只属于此刻。</p>
+      <div class="gesture-guide" aria-label="手势操作">
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><circle cx="20" cy="14" r="3.5"/><path d="M5 14h7M28 14h7M9 10l-4 4 4 4M31 10l4 4-4 4"/></svg></span><span><strong>单指拖动</strong><small>环绕 · 俯仰，松手带一点惯性</small></span></div>
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M6 8l8 6-8 6M34 8l-8 6 8 6M33 14H7"/></svg></span><span><strong>双指捏合</strong><small>拉近 / 拉远，跟随指尖距离</small></span></div>
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M30 8a11 11 0 1 0 2 12M30 3v6h-6"/><circle cx="20" cy="14" r="2.2"/></svg></span><span><strong>双指旋转</strong><small>一边缩放，一边绕树转动</small></span></div>
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><circle cx="13" cy="14" r="3"/><circle cx="27" cy="14" r="3"/><path d="M8 6c3-2 7-2 10 0M22 6c3-2 7-2 10 0"/></svg></span><span><strong>双指轻点</strong><small>镜头归位，回到最初的角度</small></span></div>
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><circle cx="20" cy="14" r="9" stroke-dasharray="42 14"/><path d="M20 8v6l4 3"/></svg></span><span><strong>长按夜景</strong><small>蓄力约 0.6 秒，绽放双重烟花</small></span></div>
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M20 3c.8 7 4.5 10.2 11 11-6.5.8-10.2 4-11 11-.8-7-4.5-10.2-11-11 6.5-.8 10.2-4 11-11Z"/></svg></span><span><strong>单指轻点</strong><small>在指尖放一朵烟花</small></span></div>
+      </div>
+      <p class="gesture-tip">手机上，双指可以同时缩放与旋转；长按 0.6 秒，或点树身，都有不同的绽放。</p>
+      <div class="keys" aria-label="键盘快捷键">
+        <div class="key-row"><span>拖动 / 单指</span><kbd>环绕冷杉</kbd></div>
+        <div class="key-row"><span>滚轮 / 双指</span><kbd>镜头远近</kbd></div>
+        <div class="key-row"><span>轻点夜景</span><kbd>一朵烟花</kbd></div>
+        <div class="key-row"><span>掠过枝桠</span><kbd>融开一层霜</kbd></div>
+        <div class="key-row"><span>让冬夜停驻 / 流转</span><kbd>空格</kbd></div>
+        <div class="key-row"><span>放一场烟花</span><kbd>F</kbd></div>
+        <div class="key-row"><span>切换音景</span><kbd>S</kbd></div>
+        <div class="key-row"><span>重聚星尘</span><kbd>R</kbd></div>
+        <div class="key-row"><span>捕捉 2× 海报</span><kbd>P</kbd></div>
+        <div class="key-row"><span>切换四款夜色</span><kbd>1 – 4</kbd></div>
+        <div class="key-row"><span>重置镜头</span><kbd>0</kbd></div>
+      </div>
+      <p class="dialog-note">今晚的每一次点击、每一片雪，都属于你。这里不会上传任何东西；夜色与光线设置只保存在这台设备的浏览器里。</p>
+      <div class="dialog-actions">
+        <span class="dialog-sign">— LUMIÈRE · MMXXVI</span>
+        <button id="about-close" class="btn-primary" type="button">回到星夜</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <svg class="loader-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.2c.75 6.3 4.5 10.05 10.8 10.8-6.3.75-10.05 4.5-10.8 10.8C11.25 16.5 7.5 12.75 1.2 12 7.5 11.25 11.25 7.5 12 1.2Z" fill="currentColor"/></svg>
+      <div class="loader-brand">LUMIÈRE</div>
+      <div class="loader-note" id="loader-note">正在汇集今夜的星光</div>
+      <div class="loader-bar" aria-hidden="true"><i></i></div>
+      <div class="loader-micro">ASSEMBLING STARLIGHT</div>
+    </div>
+  </div>
+
+  <div id="fallback" class="fallback" hidden>
+    <div class="fallback-card">
+      <svg class="fallback-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.2c.75 6.3 4.5 10.05 10.8 10.8-6.3.75-10.05 4.5-10.8 10.8C11.25 16.5 7.5 12.75 1.2 12 7.5 11.25 11.25 7.5 12 1.2Z" fill="currentColor"/></svg>
+      <p class="micro">LUMIÈRE · RESTING</p>
+      <h2>这台设备暂时没能点亮星河</h2>
+      <p id="fallback-msg">这场星夜需要支持 WebGL 2 的浏览器。请开启硬件加速，或换一盏灯（Chrome / Edge / Safari / Firefox）再试。</p>
+      <button id="fallback-retry" class="btn-primary" type="button">重新点亮</button>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">请启用 JavaScript，才能让今夜的星光生长。</div>
+  </noscript>
+  <script>
+/*__JS__*/
+  </script>
+</body>
+</html>
