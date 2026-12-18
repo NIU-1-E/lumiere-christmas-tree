@@ -60,8 +60,10 @@ function setHandStatus(text, waiting) {
 
 function initHand() {
   if (!dom.handToggle) return;
+  state.hand.full = storageGet('handFull', true) !== false;
   dom.handToggle.addEventListener('click', () => { toggleHand(); });
   if (dom.handPanelClose) dom.handPanelClose.addEventListener('click', () => stopHandTracking(false));
+  if (dom.handExpand) dom.handExpand.addEventListener('click', () => setHandFull(!state.hand.full));
   if (dom.handVideo) {
     // Some mobile browsers hold the first frame until a tap. Tapping the preview
     // is a reliable, low-cost way to resume the stream; detection no longer
@@ -76,6 +78,20 @@ function initHand() {
   syncHandUI();
 }
 
+function setHandFull(on, save = true) {
+  const h = state.hand;
+  h.full = !!on;
+  if (save) { try { storageSet('handFull', h.full); } catch (_) {} }
+  if (dom.handPanel) dom.handPanel.classList.toggle('is-full', h.full);
+  document.body.classList.toggle('is-hand-full', h.full && !!(h.active || h.starting));
+  if (dom.handExpand) {
+    dom.handExpand.textContent = h.full ? '缩成小窗' : '全屏感应';
+    dom.handExpand.setAttribute('aria-label', h.full ? '缩小手势感应窗' : '切换全屏感应');
+    dom.handExpand.title = h.full ? '缩成小窗（摄像头继续工作）' : '全屏感应';
+  }
+  if (h.active) updateHandStatus();
+}
+
 async function toggleHand() {
   if (state.hand.starting) return;
   if (state.hand.active) stopHandTracking(false);
@@ -87,6 +103,7 @@ async function startHandTracking() {
   if (h.active || h.starting) return;
   h.starting = true;
   h.simulated = false;
+  h.full = storageGet('handFull', true) !== false;
   const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 960;
   h.coarse = coarse;
   h.delegate = '';
@@ -97,7 +114,10 @@ async function startHandTracking() {
 
   if (dom.handPanel) {
     dom.handPanel.hidden = false;
-    requestAnimationFrame(() => dom.handPanel.classList.add('is-on'));
+    requestAnimationFrame(() => {
+      dom.handPanel.classList.add('is-on');
+      setHandFull(h.full, false);
+    });
     setHandStatus('正在唤醒摄像头…', true);
   }
 
@@ -208,7 +228,8 @@ async function startHandTracking() {
     h.misses = 0;
     h.metrics = null;
     h.runId = (h.runId || 0) + 1;
-    setHandStatus('等待手掌入镜…', true);
+    setHandFull(h.full, false);
+    setHandStatus(h.full ? '请把手放进画面任意位置…' : '等待手掌入镜…', true);
     syncHandUI();
     kickPlay();
     showToast('隔空手势已开启 · 握拳收拢，张掌散开', 3000);
@@ -266,8 +287,10 @@ function stopHandTracking(silent = false) {
   }
   if (dom.handPanel) {
     dom.handPanel.classList.remove('is-on');
+    dom.handPanel.classList.remove('is-full');
     dom.handPanel.hidden = true;
   }
+  document.body.classList.remove('is-hand-full');
   setHandStatus('等待手掌入镜…', true);
   syncHandUI();
   hideGestureHud();
@@ -357,7 +380,7 @@ function updateHandStatus() {
     dom.handPanel.classList.toggle('is-open', h.seen && h.open > HAND_OPEN_ENTER);
     dom.handPanel.classList.toggle('is-closed', h.seen && h.open < HAND_CLOSE_ENTER);
   }
-  if (!h.seen) { setHandStatus('等待手掌入镜…', true); return; }
+  if (!h.seen) { setHandStatus(h.full ? '请把手放进画面任意位置…' : '等待手掌入镜…', true); return; }
   if (h.open > HAND_OPEN_ENTER) setHandStatus('张掌 · 放  /  Star dust', false);
   else if (h.open < HAND_CLOSE_ENTER) setHandStatus('握拳 · 收  /  Gather', false);
   else setHandStatus('缓缓握拳或张掌…', false);
@@ -371,7 +394,7 @@ function handApplyLandmarks(lm) {
     // quarter second before showing "waiting" or dropping the overlay.
     if (h.seen && state.time - h.lastSeenAt > 0.55) {
       h.seen = false;
-      setHandStatus('等待手掌入镜…', true);
+      setHandStatus(h.full ? '请把手放进画面任意位置…' : '等待手掌入镜…', true);
       drawHandOverlay(null);
     }
     return;
