@@ -82,7 +82,7 @@ const state = {
   resizeRaf: 0,
 };
 
-const WORLD_SLOTS = ['foliage', 'garland', 'halo', 'glints', 'ornaments', 'ground', 'ring', 'forest', 'snow', 'aura', 'motes'];
+const WORLD_SLOTS = ['foliage', 'garland', 'halo', 'glints', 'ornaments', 'ground', 'ring', 'forest', 'snow', 'aura', 'motes', 'gifts', 'snowman', 'stars', 'candy'];
 const THEME_SLOTS = ['foliage', 'garland', 'halo', 'glints', 'ornaments', 'ground', 'ring', 'aura', 'motes'];
 
 function cacheDom() {
@@ -91,8 +91,9 @@ function cacheDom() {
     'gesture-hud', 'gesture-hud-text', 'hold-ring',
     'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status', 'hand-meter-fill',
     'note-card', 'note-to', 'note-msg', 'note-from', 'note-dialog', 'note-close', 'note-share',
-    'note-clear', 'note-copy', 'note-link-row', 'note-link', 'note-to-input', 'note-from-input',
+    'note-share-link', 'note-clear', 'note-to-input', 'note-from-input',
     'note-msg-input', 'note-count', 'letter-to', 'letter-body', 'letter-sign',
+    'card-dialog', 'note-card-img', 'note-card-save', 'note-card-share', 'note-card-back',
     'particle-count', 'stat-particles', 'stat-fps', 'clock', 'swatches', 'theme-cards',
     'panel', 'panel-toggle', 'panel-close', 'panel-backdrop', 'sound-top', 'about-open', 'about-dialog', 'about-close',
     'fullscreen-btn', 'glow', 'glow-out', 'snow', 'snow-out', 'orbit', 'orbit-out',
@@ -1018,6 +1019,7 @@ function onGlobalKeyDown(e) {
   }
   if (dom.aboutDialog && dom.aboutDialog.open) return;
   if (dom.noteDialog && dom.noteDialog.open) return;
+  if (dom.cardDialog && dom.cardDialog.open) return;
   if (typing) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
 
