@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LUMIÈRE">
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="LUMIÈRE · 把心愿，留在冬夜。一座由 66,821 粒微光长成的实时粒子冷杉，可拖动环绕、双指旋转、轻点与长按绽放烟花。">
+  <meta name="description" content="LUMIÈRE · 把心愿，留在冬夜。一座由 74,099 粒微光长成的实时粒子冷杉，可拖动环绕、双指旋转、隔空手势收放，还能生成给朋友的寄语图片。">
   <meta name="color-scheme" content="dark">
   <title>把心愿，留在冬夜 · LUMIÈRE</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23050f13'/%3E%3Cpath d='M12 2.5c.6 5.4 4.1 8.9 9.5 9.5-5.4.6-8.9 4.1-9.5 9.5-.6-5.4-4.1-8.9-9.5-9.5 5.4-.6 8.9-4.1 9.5-9.5Z' fill='%23f2d3a0'/%3E%3C/svg%3E">
@@ -56,7 +56,7 @@
       <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>星夜限定 · WINTER SOLSTICE</p>
       <h1><span class="h1-line">把心愿，</span><span class="h1-line h1-warm">留在冬夜</span></h1>
       <p class="latin">A wish the winter keeps.</p>
-      <p class="lede">雪会落满来路，而光会记得你。<br><span>一座由 <strong id="particle-count">64,000</strong> 粒微光长成的冷杉，在结霜的湖畔为你亮起。</span></p>
+      <p class="lede">雪会落满来路，而光会记得你。<br><span>一座由 <strong id="particle-count">74,099</strong> 粒微光长成的冷杉，在结霜的湖畔为你亮起。</span></p>
       <div class="hints" aria-hidden="true">
         <span class="hint-desktop"><i>拖拽</i> 环绕</span>
         <span class="hint-desktop"><i>滚轮</i> 缩放</span>
@@ -88,7 +88,7 @@
       </div>
       <div class="stats" aria-hidden="true">
         <span><i class="live-dot"></i><span id="stat-fps">60</span> FPS</span>
-        <span><span id="stat-particles">64,000</span> 光粒</span>
+        <span><span id="stat-particles">74,099</span> 光粒</span>
         <span>WEBGL 2</span>
       </div>
     </div>
@@ -252,16 +252,33 @@
         <label><span>你的署名</span><input id="note-from-input" type="text" maxlength="16" placeholder="你的名字 / 昵称" autocomplete="off"></label>
         <label class="note-field-wide"><span>寄语 <em id="note-count">0 / 90</em></span><textarea id="note-msg-input" maxlength="90" rows="2" placeholder="写一句想对朋友说的话…"></textarea></label>
       </div>
-      <div class="note-link-row" id="note-link-row" hidden>
-        <input id="note-link" type="text" readonly aria-label="分享链接">
-        <button id="note-copy" class="btn-secondary" type="button">复制</button>
-      </div>
       <div class="dialog-actions note-actions">
         <span class="dialog-sign">— LUMIÈRE · MMXXVI</span>
         <div class="note-buttons">
           <button id="note-clear" type="button" class="note-text-btn">恢复默认</button>
           <button id="note-close" class="btn-secondary" type="button">收起</button>
-          <button id="note-share" class="btn-primary" type="button">生成分享链接</button>
+          <button id="note-share" class="btn-primary" type="button">生成寄语图片</button>
+        </div>
+      </div>
+      <button id="note-share-link" class="note-url-link" type="button">或复制一条打开即读的网页链接</button>
+    </div>
+  </dialog>
+
+  <dialog id="card-dialog" class="dialog card-dialog" aria-labelledby="card-title">
+    <div class="dialog-inner">
+      <p class="micro">A NOTE FOR A FRIEND · 已装进一张星夜卡片</p>
+      <h2 id="card-title">给朋友的寄语图片</h2>
+      <p class="dialog-lead">保存下来直接发给朋友，或者长按图片保存 / 分享。图片里只有你的寄语、称呼与署名，没有一长串网址。</p>
+      <div class="card-preview-wrap">
+        <img id="note-card-img" alt="给朋友的寄语图片" decoding="async">
+        <button id="note-card-longpress" class="card-longpress-tip" type="button" aria-label="保存图片">长按图片保存 / 发送给朋友</button>
+      </div>
+      <div class="dialog-actions card-actions">
+        <span class="dialog-sign">— LUMIÈRE · MMXXVI</span>
+        <div class="note-buttons">
+          <button id="note-card-back" class="btn-secondary" type="button">返回修改</button>
+          <button id="note-card-save" class="btn-primary" type="button">保存图片</button>
+          <button id="note-card-share" class="btn-secondary" type="button" hidden>直接分享</button>
         </div>
       </div>
     </div>
