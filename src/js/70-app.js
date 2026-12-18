@@ -54,6 +54,7 @@ const state = {
     seen: false, lastSeenAt: -1000, x: 0.5, y: 0.5,
     expanded: false, lastDetectAt: 0, lastVideoTime: -1, busy: false,
     lastEventAt: -1000, misses: 0, metrics: null,
+    detectMs: 0, intervalMs: 36, errors: 0, delegate: '', coarse: false, savedQuality: null,
     stream: null, video: null, detector: null, raf: 0, runId: 0,
   },
   lastInteract: -1000,
@@ -1694,6 +1695,9 @@ function exposeLumiere() {
           expanded: state.hand.expanded, simulated: state.hand.simulated, mode: state.hand.mode || null,
           raw: state.hand.raw === null ? null : Math.round(state.hand.raw * 1000) / 1000,
           metrics: state.hand.metrics,
+          detectMs: Math.round(state.hand.detectMs), intervalMs: state.hand.intervalMs,
+          errors: state.hand.errors, delegate: state.hand.delegate, coarse: state.hand.coarse,
+          videoSize: dom.handVideo ? [dom.handVideo.videoWidth, dom.handVideo.videoHeight] : null,
         },
         noteDialogOpen: dom.noteDialog ? dom.noteDialog.open : false,
       };
