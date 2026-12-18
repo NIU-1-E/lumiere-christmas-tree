@@ -1459,6 +1459,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .hand-view canvas { pointer-events: none; }
 .hand-local { position: absolute; right: 6px; top: 6px; padding: 2px 5px; border-radius: 4px; background: rgba(2, 7, 10, 0.68); color: var(--accent); font-size: 7px; letter-spacing: 0.16em; }
 .hand-meta { display: flex; align-items: center; gap: 6px; padding: 7px 2px 1px; color: var(--ivory-dim); font-size: 9.5px; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hand-meter { height: 2px; margin: 5px 2px 1px; border-radius: 2px; background: rgba(255, 255, 255, 0.10); overflow: hidden; }
+.hand-meter i { display: block; width: 100%; height: 100%; border-radius: 2px; transform-origin: left center; transform: scaleX(0.5); background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: transform 0.12s linear, background 0.25s; }
+.hand-panel.is-open .hand-meter i { box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 80%, transparent); }
+.hand-panel.is-closed .hand-meter i { background: linear-gradient(90deg, #8fe2d2, var(--accent2)); }
 .hand-live { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 68%, transparent); animation: handPulse 1.8s ease-in-out infinite; }
 .hand-panel.is-waiting .hand-live { opacity: 0.35; animation: none; }
 @keyframes handPulse { 0%, 100% { opacity: 0.45; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
@@ -1714,6 +1718,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <span class="hand-local">LOCAL</span>
       </div>
       <div class="hand-meta"><span class="hand-live" aria-hidden="true"></span><span id="hand-status">等待手掌入镜…</span></div>
+      <div class="hand-meter" aria-hidden="true"><i id="hand-meter-fill"></i></div>
       <button id="hand-panel-close" type="button" aria-label="关闭隔空手势">×</button>
     </div>
 
@@ -1732,7 +1737,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><circle cx="13" cy="14" r="3"/><circle cx="27" cy="14" r="3"/><path d="M8 6c3-2 7-2 10 0M22 6c3-2 7-2 10 0"/></svg></span><span><strong>双指轻点</strong><small>镜头归位，回到最初的角度</small></span></div>
         <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><circle cx="20" cy="14" r="9" stroke-dasharray="42 14"/><path d="M20 8v6l4 3"/></svg></span><span><strong>长按夜景</strong><small>蓄力约 0.6 秒，绽放双重烟花</small></span></div>
         <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M20 3c.8 7 4.5 10.2 11 11-6.5.8-10.2 4-11 11-.8-7-4.5-10.2-11-11 6.5-.8 10.2-4 11-11Z"/></svg></span><span><strong>单指轻点</strong><small>在指尖放一朵烟花</small></span></div>
-        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M14 8.5V5.2a1.4 1.4 0 0 1 2.8 0v4M16.8 8.8V4.8a1.4 1.4 0 0 1 2.8 0v4.2M19.6 9.2V5.7a1.4 1.4 0 0 1 2.8 0v4.5M22.4 10.4l1.5-1.5a1.4 1.4 0 0 1 2.1 1.8l-3.7 5.1c-1.2 1.6-2.8 2.3-4.8 2.3h-1.5c-2 0-3.5-.8-4.6-2.3l-3.1-4.2a1.35 1.35 0 0 1 2-1.8l2 1.9"/></svg></span><span><strong>隔空 · 握拳</strong><small>收：星光向树心聚拢、变暖</small></span></div>
+        <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M14 8.5V5.2a1.4 1.4 0 0 1 2.8 0v4M16.8 8.8V4.8a1.4 1.4 0 0 1 2.8 0v4.2M19.6 9.2V5.7a1.4 1.4 0 0 1 2.8 0v4.5M22.4 10.4l1.5-1.5a1.4 1.4 0 0 1 2.1 1.8l-3.7 5.1c-1.2 1.6-2.8 2.3-4.8 2.3h-1.5c-2 0-3.5-.8-4.6-2.3l-3.1-4.2a1.35 1.35 0 0 1 2-1.8l2 1.9"/></svg></span><span><strong>隔空 · 握拳</strong><small>收：握拳或捏合，星光向树心聚拢、变暖</small></span></div>
         <div class="gesture-item"><span class="gesture-glyph" aria-hidden="true"><svg viewBox="0 0 40 28"><path d="M12 14V6M16 13V3.5M20 13V3M24 13V4.5M28 14V7M9.5 14.5l-2 3.4c-1 1.8-.4 4 1.4 5.2l3 2c1.1.8 2.4 1.2 3.8 1.2h2.8c3.2 0 5.6-1.6 7-4.3l2.5-5.1"/></svg></span><span><strong>隔空 · 张掌</strong><small>放：星尘舒展散去，烟花应声而开</small></span></div>
       </div>
       <p class="gesture-tip">手机上，双指可以同时缩放与旋转；长按 0.6 秒，或点树身，都有不同的绽放。点顶部「手势」可开启摄像头，<strong>隔空</strong>握拳收拢、张掌散开，左右移动手掌还会轻轻转动冷杉。</p>
@@ -4660,6 +4665,15 @@ const HAND_CONNECTIONS = [
   [0, 17],
 ];
 
+// Sensitivity tuning (calibrated against MediaPipe's own gesture photos):
+// an open palm with four extended fingers lands at ~0.8–1.0, a fist at ~0–0.2,
+// and a victory / pointing pose in the neutral band. Thresholds are deliberately
+// generous and hysteresis + a short cooldown keep the two states from flapping.
+const HAND_OPEN_ENTER = 0.62;
+const HAND_CLOSE_ENTER = 0.34;
+const HAND_EVENT_COOLDOWN = 0.22;
+const HAND_DETECT_INTERVAL_MS = 36;
+
 function handAssetUrl(rel) {
   // The lite page lives in /lite/ while the vendor assets are shared at repo root.
   const dir = new URL('./', document.baseURI).pathname;
@@ -4729,7 +4743,7 @@ async function startHandTracking() {
     }
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
     });
     h.stream = stream;
     const video = dom.handVideo;
@@ -4756,9 +4770,12 @@ async function startHandTracking() {
     const opts = {
       runningMode: 'VIDEO',
       numHands: 1,
-      minHandDetectionConfidence: 0.52,
-      minHandPresenceConfidence: 0.52,
-      minTrackingConfidence: 0.52,
+      // Lower confidence thresholds: dim rooms + a bright screen are exactly the
+      // hard case for hand detection; false positives are filtered by the
+      // openness state machine, so err on the side of catching the hand.
+      minHandDetectionConfidence: 0.35,
+      minHandPresenceConfidence: 0.35,
+      minTrackingConfidence: 0.35,
     };
     let detector = null;
     let lastErr = null;
@@ -4798,6 +4815,9 @@ async function startHandTracking() {
     h.busy = false;
     h.mode = null;
     h.expanded = false;
+    h.lastEventAt = -1000;
+    h.misses = 0;
+    h.metrics = null;
     h.runId = (h.runId || 0) + 1;
     setHandStatus('等待手掌入镜…', true);
     syncHandUI();
@@ -4839,6 +4859,9 @@ function stopHandTracking(silent = false) {
   h.expanded = false;
   h.busy = false;
   h.simulated = false;
+  h.lastEventAt = -1000;
+  h.misses = 0;
+  h.metrics = null;
   if (dom.handCanvas) {
     const ctx = dom.handCanvas.getContext('2d');
     if (ctx) ctx.clearRect(0, 0, dom.handCanvas.width, dom.handCanvas.height);
@@ -4879,11 +4902,19 @@ function computeHandOpenness(lm) {
   let extended = 0;
   for (let k = 0; k < 4; k++) {
     sum += dist(0, tips[k]) / palm;
-    if (dist(0, tips[k]) > dist(0, pips[k]) * 1.10) extended++;
+    if (dist(0, tips[k]) > dist(0, pips[k]) * 1.08) extended++;
   }
-  const spread = clamp((sum / 4 - 1.10) / (1.86 - 1.10), 0, 1);
-  const open = clamp(spread * 0.68 + (extended / 4) * 0.32, 0, 1);
-  return open < 0.16 ? 0 : open > 0.84 ? 1 : open;
+  const avg = sum / 4;
+  // Extended-finger count is the most stable signal across hand sizes, lighting
+  // and tilt; fingertip reach adds continuous nuance for half-open poses.
+  const spread = clamp((avg - 0.90) / (1.60 - 0.90), 0, 1);
+  const extScore = extended / 4;
+  const pinch = dist(4, 8) / palm;
+  let open = clamp(extScore * 0.56 + spread * 0.44, 0, 1);
+  // A thumb–index pinch counts as "gather" even if the other fingers stay up.
+  if (pinch < 0.34) open = Math.min(open, 0.16);
+  state.hand.metrics = { avg: +avg.toFixed(2), ext: extended, pinch: +pinch.toFixed(2), open: +open.toFixed(2) };
+  return open < 0.12 ? 0 : open > 0.90 ? 1 : open;
 }
 
 function drawHandOverlay(lm) {
@@ -4925,27 +4956,33 @@ function drawHandOverlay(lm) {
 function updateHandStatus() {
   const h = state.hand;
   if (!h.seen) { setHandStatus('等待手掌入镜…', true); return; }
-  if (h.open > 0.66) setHandStatus('张掌 · 放  /  Star dust', false);
-  else if (h.open < 0.34) setHandStatus('握拳 · 收  /  Gather', false);
+  if (h.open > HAND_OPEN_ENTER) setHandStatus('张掌 · 放  /  Star dust', false);
+  else if (h.open < HAND_CLOSE_ENTER) setHandStatus('握拳 · 收  /  Gather', false);
   else setHandStatus('缓缓握拳或张掌…', false);
+  if (dom.handMeterFill) dom.handMeterFill.style.transform = `scaleX(${h.open.toFixed(3)})`;
+  if (dom.handPanel) dom.handPanel.classList.toggle('is-open', h.open > HAND_OPEN_ENTER);
+  if (dom.handPanel) dom.handPanel.classList.toggle('is-closed', h.open < HAND_CLOSE_ENTER);
 }
 
 function handApplyLandmarks(lm) {
   const h = state.hand;
   if (h.simulated) return;
   if (!lm) {
-    if (h.seen) {
+    // Small tracking gaps are normal at 20–30 fps. Keep the last pose for a
+    // quarter second before showing "waiting" or dropping the overlay.
+    if (h.seen && state.time - h.lastSeenAt > 0.30) {
       h.seen = false;
       setHandStatus('等待手掌入镜…', true);
+      drawHandOverlay(null);
     }
-    drawHandOverlay(null);
     return;
   }
   const raw = computeHandOpenness(lm);
   if (raw === null) return;
   h.seen = true;
   h.lastSeenAt = state.time;
-  h.raw = h.raw === null ? raw : h.raw + (raw - h.raw) * 0.48;
+  h.misses = 0;
+  h.raw = h.raw === null ? raw : h.raw + (raw - h.raw) * 0.64;
   h.target = clamp(h.raw, 0, 1);
   // Mirror x so moving the hand to the viewer's right turns the tree the same way.
   h.x = clamp(1 - (lm[0].x + lm[9].x) / 2, 0, 1);
@@ -4959,7 +4996,7 @@ function handDetectTick(nowMs) {
   if (!h.active || !h.detector || !h.video) return;
   h.raf = requestAnimationFrame(handDetectTick);
   if (document.hidden) return;
-  if (nowMs - h.lastDetectAt < 55) return;
+  if (nowMs - h.lastDetectAt < HAND_DETECT_INTERVAL_MS) return;
   h.lastDetectAt = nowMs;
   const v = h.video;
   if (v.readyState < 2 || !v.videoWidth) return;
@@ -5023,18 +5060,23 @@ function updateHand(dt) {
       updateHandStatus();
     }
   }
-  h.open += (h.target - h.open) * Math.min(1, dt * 6.5);
+  h.open += (h.target - h.open) * Math.min(1, dt * 11);
   if (h.seen) {
-    if (h.open > 0.78 && h.mode !== 'open') {
-      h.mode = 'open';
-      h.expanded = true;
-      handOpenEvent();
-      updateHandStatus();
-    } else if (h.open < 0.24 && h.mode !== 'closed') {
-      h.mode = 'closed';
-      h.expanded = false;
-      handCloseEvent();
-      updateHandStatus();
+    updateHandStatus();
+    if (h.open > HAND_OPEN_ENTER && h.mode !== 'open') {
+      if (state.time - h.lastEventAt > HAND_EVENT_COOLDOWN) {
+        h.lastEventAt = state.time;
+        h.mode = 'open';
+        h.expanded = true;
+        handOpenEvent();
+      }
+    } else if (h.open < HAND_CLOSE_ENTER && h.mode !== 'closed') {
+      if (state.time - h.lastEventAt > HAND_EVENT_COOLDOWN) {
+        h.lastEventAt = state.time;
+        h.mode = 'closed';
+        h.expanded = false;
+        handCloseEvent();
+      }
     }
     if (!h.simulated) {
       const dx = h.x - 0.5;
@@ -5044,6 +5086,8 @@ function updateHand(dt) {
         state.lastInteract = state.time;
       }
     }
+  } else if (dom.handMeterFill) {
+    dom.handMeterFill.style.transform = 'scaleX(0.5)';
   }
 }
 
@@ -5325,6 +5369,7 @@ const state = {
     open: 0.5, target: 0.5, raw: null,
     seen: false, lastSeenAt: -1000, x: 0.5, y: 0.5,
     expanded: false, lastDetectAt: 0, lastVideoTime: -1, busy: false,
+    lastEventAt: -1000, misses: 0, metrics: null,
     stream: null, video: null, detector: null, raf: 0, runId: 0,
   },
   lastInteract: -1000,
@@ -5360,7 +5405,7 @@ function cacheDom() {
   const ids = [
     'stage', 'ui', 'loader', 'loader-note', 'fallback', 'fallback-msg', 'fallback-retry',
     'gesture-hud', 'gesture-hud-text', 'hold-ring',
-    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status',
+    'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status', 'hand-meter-fill',
     'note-card', 'note-to', 'note-msg', 'note-from', 'note-dialog', 'note-close', 'note-share',
     'note-clear', 'note-copy', 'note-link-row', 'note-link', 'note-to-input', 'note-from-input',
     'note-msg-input', 'note-count', 'letter-to', 'letter-body', 'letter-sign',
@@ -6961,6 +7006,8 @@ function exposeLumiere() {
           open: Math.round(state.hand.open * 1000) / 1000,
           target: Math.round(state.hand.target * 1000) / 1000,
           expanded: state.hand.expanded, simulated: state.hand.simulated, mode: state.hand.mode || null,
+          raw: state.hand.raw === null ? null : Math.round(state.hand.raw * 1000) / 1000,
+          metrics: state.hand.metrics,
         },
         noteDialogOpen: dom.noteDialog ? dom.noteDialog.open : false,
       };
