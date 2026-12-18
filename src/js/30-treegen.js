@@ -236,11 +236,14 @@ function buildGarland(theme) {
     { start: 0.86, end: 8.98, turns: 3.25, theta0: 0.65, dir: 1, segs: 5, sag: 0.22, offset: 0.105, n: 1800, regular: 1.20 + 0.58 },
     { start: 2.10, end: 8.68, turns: 2.68, theta0: 2.40, dir: -1, segs: 4, sag: 0.23, offset: 0.135, n: 1500, regular: 1.15 + 0.56 },
     { start: 3.35, end: 8.42, turns: 2.05, theta0: 4.20, dir: 1, segs: 4, sag: 0.15, offset: 0.17, n: 1100, regular: 1.10 + 0.46 },
+    // A finer frost-silver ribbon threaded between the gold ones: it fills the
+    // silhouette and catches the light like a cold thread of stars.
+    { start: 1.52, end: 8.14, turns: 2.38, theta0: 1.62, dir: -1, segs: 5, sag: 0.19, offset: 0.158, n: 1250, regular: 1.08 + 0.42 },
   ];
 
   for (let sIdx = 0; sIdx < strands.length; sIdx++) {
     const st = strands[sIdx];
-    const baseCol = theme.garland[sIdx % theme.garland.length];
+    const baseCol = sIdx === 3 ? theme.fx.cool : theme.garland[sIdx % theme.garland.length];
     const regBase = st.regular;
     for (let k = 0; k < st.n; k++) {
       const u = k / (st.n - 1);
@@ -581,6 +584,286 @@ function buildMotes(theme) {
 }
 
 /* --------------------------------------------------------------------------
+   Ground-level keepsakes: wrapped presents, a snowman and little hanging charms
+   Still pure particle clouds, so they inherit bloom, additive glow and the same
+   snow-lit palette as the rest of the night.
+   -------------------------------------------------------------------------- */
+
+function buildGifts() {
+  const cloud = new Cloud();
+  const rng = mulberry32(771203);
+  const red = hexToLinear('#dd4c46');
+  const green = hexToLinear('#2f8b62');
+  const teal = hexToLinear('#2c8fa0');
+  const rose = hexToLinear('#d8788f');
+  const gold = hexToLinear('#f5d394');
+  const ivory = hexToLinear('#fff1d8');
+  const boxes = [
+    { x: -1.16, z: 2.80, w: 1.42, h: 1.00, d: 1.05, rot: 0.28, c: red, ribbon: gold },
+    { x: 1.08, z: 2.92, w: 1.06, h: 0.86, d: 0.92, rot: -0.32, c: teal, ribbon: gold },
+    { x: 2.12, z: 2.18, w: 0.94, h: 0.73, d: 0.83, rot: 0.50, c: green, ribbon: ivory },
+    { x: -2.24, z: 2.02, w: 0.90, h: 0.69, d: 0.78, rot: -0.45, c: rose, ribbon: gold },
+    { x: -0.14, z: 3.36, w: 0.84, h: 0.61, d: 0.74, rot: 0.10, c: gold, ribbon: red },
+  ];
+  const spring = hexToLinear('#f7e6bf');
+
+  for (const b of boxes) {
+    const area = b.w * b.h + b.w * b.d + b.h * b.d;
+    const n = Math.round(area * 165);
+    const rw = Math.min(b.w, b.d) * 0.085;
+    const co = Math.cos(b.rot), si = Math.sin(b.rot);
+    const addBoxPt = (lx, ly, lz, shade, ribbon) => {
+      const wx = b.x + lx * co - lz * si;
+      const wz = b.z + lx * si + lz * co;
+      const wy = 0.052 + ly;
+      let col;
+      if (ribbon) col = scale3(mix3(b.ribbon, ivory, 0.28 + 0.3 * rng()), 0.95 + 0.32 * rng());
+      else {
+        col = scale3(b.c, shade * (0.82 + 0.38 * rng()));
+        if (rng() < 0.055) col = mix3(col, ivory, 0.42);
+      }
+      cloud.add(wx, wy, wz, col, (ribbon ? 2.15 : 1.6) + (ribbon ? 0.8 : 1.05) * rng(), rng(), 0.12 + 0.2 * rng(), 1.3 + 1.5 * rng());
+    };
+    const weights = [b.w * b.d, b.w * b.h, b.w * b.h, b.d * b.h, b.d * b.h];
+    const totalW = weights.reduce((a, c) => a + c, 0);
+    for (let i = 0; i < n; i++) {
+      let r = rng() * totalW;
+      let face = 0;
+      while (face < 4 && r > weights[face]) { r -= weights[face]; face++; }
+      let lx = 0, ly = 0, lz = 0, shade = 1, ribbon = false;
+      if (face === 0) {
+        lx = (rng() - 0.5) * b.w; ly = b.h; lz = (rng() - 0.5) * b.d;
+        shade = 1.14; ribbon = Math.abs(lx) < rw || Math.abs(lz) < rw;
+      } else if (face === 1) {
+        lx = (rng() - 0.5) * b.w; ly = rng() * b.h; lz = b.d / 2;
+        shade = 1.02; ribbon = Math.abs(lx) < rw;
+      } else if (face === 2) {
+        lx = (rng() - 0.5) * b.w; ly = rng() * b.h; lz = -b.d / 2;
+        shade = 0.70; ribbon = Math.abs(lx) < rw;
+      } else if (face === 3) {
+        lx = b.w / 2; ly = rng() * b.h; lz = (rng() - 0.5) * b.d;
+        shade = 0.86; ribbon = Math.abs(lz) < rw;
+      } else {
+        lx = -b.w / 2; ly = rng() * b.h; lz = (rng() - 0.5) * b.d;
+        shade = 0.80; ribbon = Math.abs(lz) < rw;
+      }
+      addBoxPt(lx, ly, lz, shade, ribbon);
+    }
+    // Bright hairline edges keep the present silhouettes legible through the
+    // additive glow of the boughs behind them.
+    const edgeCol = mix3(b.c, ivory, 0.55);
+    const addEdge = (x0, y0, z0, x1, y1, z1) => {
+      const len = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+      const steps = Math.max(5, Math.round(len * 12));
+      for (let k = 0; k < steps; k++) {
+        const t = k / Math.max(1, steps - 1);
+        const lx = lerp(x0, x1, t) + (rng() - 0.5) * 0.022;
+        const ly = lerp(y0, y1, t) + (rng() - 0.5) * 0.022;
+        const lz = lerp(z0, z1, t) + (rng() - 0.5) * 0.022;
+        cloud.add(
+          b.x + lx * co - lz * si, 0.052 + ly, b.z + lx * si + lz * co,
+          scale3(edgeCol, 0.95 + 0.3 * rng()), 1.8 + 0.95 * rng(), rng(), 0.28, 1.9
+        );
+      }
+    };
+    const hw = b.w / 2, hd = b.d / 2;
+    addEdge(-hw, b.h, -hd, hw, b.h, -hd);
+    addEdge(-hw, b.h, hd, hw, b.h, hd);
+    addEdge(-hw, b.h, -hd, -hw, b.h, hd);
+    addEdge(hw, b.h, -hd, hw, b.h, hd);
+    addEdge(-hw, 0.01, hd, -hw, b.h, hd);
+    addEdge(hw, 0.01, hd, hw, b.h, hd);
+    addEdge(-hw, 0.01, -hd, -hw, b.h, -hd);
+    addEdge(hw, 0.01, -hd, hw, b.h, -hd);
+    // A little ribbon bow on the lid, drawn as two loops and a knot.
+    const bowY = 0.052 + b.h + 0.10;
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 28; k++) {
+        const a = (k / 28) * TAU;
+        const lx = side * (0.14 + Math.cos(a) * 0.17);
+        const ly = Math.sin(a) * 0.13 + 0.05;
+        const lz = (rng() - 0.5) * 0.07;
+        const col = scale3(mix3(b.ribbon, spring, 0.2 + 0.28 * rng()), 0.95 + 0.25 * rng());
+        cloud.add(b.x + lx * co - lz * si, bowY + ly, b.z + lx * si + lz * co, col, 2.0 + 0.75 * rng(), rng(), 0.42, 1.9);
+      }
+    }
+    for (let k = 0; k < 14; k++) {
+      const a = rng() * TAU, rr = rng() * 0.075;
+      cloud.add(b.x + Math.cos(a) * rr, bowY + 0.03 + Math.sin(a) * rr * 0.7, b.z + 0.02, scale3(b.ribbon, 1.0 + 0.25 * rng()), 2.4 + 0.7 * rng(), rng(), 0.3, 2.0);
+    }
+  }
+  return cloud.pack();
+}
+
+function buildSnowman() {
+  const cloud = new Cloud();
+  const rng = mulberry32(20261224);
+  const snow = hexToLinear('#f1f8ff');
+  const blue = hexToLinear('#9cc7de');
+  const coal = hexToLinear('#12161b');
+  const carrot = hexToLinear('#ff8b2b');
+  const red = hexToLinear('#e24944');
+  const redDark = hexToLinear('#9c2f32');
+  const brown = hexToLinear('#8a5c38');
+  const hat = hexToLinear('#1d252e');
+  const gold = hexToLinear('#f4d190');
+  const bx = 2.80, bz = 2.36;
+
+  const sphere = (cy, r, n) => {
+    for (let i = 0; i < n; i++) {
+      const u = rng() * 2 - 1;
+      const a = rng() * TAU;
+      const q = Math.sqrt(Math.max(0, 1 - u * u));
+      const nx = q * Math.cos(a), ny = u, nz = q * Math.sin(a);
+      const front = clamp(nz * 0.48 + ny * 0.32 + 0.50, 0, 1);
+      let col = mix3(blue, snow, 0.28 + 0.58 * front);
+      col = scale3(col, (0.50 + 0.52 * front) * (0.82 + 0.36 * rng()));
+      cloud.add(bx + nx * r, cy + ny * r, bz + nz * r, col, 1.65 + 1.2 * rng(), rng(), 0.22 + 0.35 * rng(), 1.1 + 1.5 * rng());
+    }
+  };
+  sphere(0.88, 0.86, 800);
+  sphere(2.04, 0.62, 560);
+  sphere(2.90, 0.47, 400);
+
+  const dot = (x, y, z, color, size, n = 9, spread = 0.025) => {
+    for (let i = 0; i < n; i++) {
+      cloud.add(
+        x + (rng() - 0.5) * spread, y + (rng() - 0.5) * spread, z + (rng() - 0.5) * spread * 0.6,
+        scale3(color, 0.65 + 0.35 * rng()), size * (0.8 + 0.35 * rng()), rng(), 0.15, 1.3
+      );
+    }
+  };
+  // coal eyes, a smile and three buttons
+  dot(bx - 0.16, 2.99, bz + 0.427, coal, 2.9, 12, 0.035);
+  dot(bx + 0.16, 2.99, bz + 0.427, coal, 2.9, 12, 0.035);
+  for (let i = 0; i < 7; i++) {
+    const a = -0.72 + i * 0.24;
+    dot(bx + Math.sin(a) * 0.19, 2.775 - Math.cos(a * 1.5) * 0.045, bz + 0.405, coal, 2.2, 5, 0.02);
+  }
+  for (const yy of [2.23, 2.03, 1.83]) {
+    const zz = bz + Math.sqrt(Math.max(0.02, 0.62 * 0.62 - (yy - 2.04) * (yy - 2.04)));
+    dot(bx, yy, zz + 0.01, coal, 2.7, 10, 0.032);
+  }
+  // carrot nose, pointing towards the viewer
+  for (let i = 0; i < 78; i++) {
+    const t = rng();
+    const a = rng() * TAU;
+    const rr = (0.082 * (1 - t) + 0.014) * Math.sqrt(rng());
+    const yy = 2.88 + Math.cos(a) * rr * 0.85;
+    const zz = bz + 0.435 + t * 0.52;
+    const c = scale3(mix3(carrot, gold, 0.15 * t), 0.72 + 0.38 * rng());
+    cloud.add(bx + Math.sin(a) * rr * 0.9 + 0.015 * t, yy, zz, c, 2.5 - 1.0 * t + 0.4 * rng(), rng(), 0.12, 1.5);
+  }
+  // red scarf: a loop round the neck and a hanging tail with a gold fringe
+  for (let i = 0; i < 170; i++) {
+    const a = (i / 170) * TAU + rng() * 0.04;
+    const yy = 2.52 + Math.sin(a * 2) * 0.025 + (rng() - 0.5) * 0.07;
+    const rx = 0.49 + (rng() - 0.5) * 0.07;
+    const rz = 0.40 + (rng() - 0.5) * 0.06;
+    const c = scale3(mix3(red, redDark, 0.2 + 0.45 * rng()), 0.7 + 0.32 * rng());
+    cloud.add(bx + Math.cos(a) * rx, yy, bz + Math.sin(a) * rz, c, 2.0 + 1.0 * rng(), rng(), 0.18, 1.5);
+  }
+  for (let i = 0; i < 80; i++) {
+    const t = rng();
+    const c = scale3(mix3(red, redDark, 0.1 + 0.4 * rng()), 0.7 + 0.3 * rng());
+    cloud.add(bx + 0.43 + 0.11 * t + (rng() - 0.5) * 0.07, 2.47 - t * 0.78, bz + 0.27 + (rng() - 0.5) * 0.08, c, 2.0 + 1.0 * rng(), rng(), 0.2, 1.4);
+  }
+  for (let i = 0; i < 14; i++) {
+    cloud.add(bx + 0.43 + 0.11 * rng(), 1.68 - rng() * 0.08, bz + 0.27 + (rng() - 0.5) * 0.11, scale3(gold, 0.8 + 0.3 * rng()), 2.2, rng(), 0.4, 2.2);
+  }
+  // twig arms
+  const twig = (x0, y0, z0, x1, y1, z1, n) => {
+    for (let i = 0; i < n; i++) {
+      const t = rng();
+      cloud.add(
+        lerp(x0, x1, t) + (rng() - 0.5) * 0.04, lerp(y0, y1, t) + (rng() - 0.5) * 0.04, lerp(z0, z1, t) + (rng() - 0.5) * 0.04,
+        scale3(mix3(brown, gold, 0.14 * rng()), 0.55 + 0.35 * rng()), 1.7 + 1.0 * rng(), rng(), 0.25, 1.8
+      );
+    }
+  };
+  twig(bx - 0.54, 2.14, bz + 0.05, bx - 1.29, 2.47, bz + 0.16, 38);
+  twig(bx - 0.95, 2.31, bz + 0.11, bx - 1.10, 2.63, bz + 0.15, 12);
+  twig(bx + 0.54, 2.14, bz + 0.05, bx + 1.19, 2.44, bz + 0.17, 38);
+  twig(bx + 0.88, 2.29, bz + 0.12, bx + 1.05, 2.60, bz + 0.17, 12);
+  // top hat with a red band
+  for (let i = 0; i < 120; i++) {
+    const a = rng() * TAU, rr = Math.sqrt(rng()) * 0.64;
+    cloud.add(bx + Math.cos(a) * rr, 3.355 + (rng() - 0.5) * 0.025, bz + Math.sin(a) * rr * 0.82, scale3(hat, 0.7 + 0.35 * rng()), 1.9 + 1.0 * rng(), rng(), 0.16, 1.8);
+  }
+  for (let i = 0; i < 170; i++) {
+    const a = rng() * TAU;
+    const t = rng();
+    const rr = 0.36 + (rng() - 0.5) * 0.035;
+    const c = t > 0.34 && t < 0.52 ? scale3(red, 0.75 + 0.3 * rng()) : scale3(hat, 0.62 + 0.33 * rng());
+    cloud.add(bx + Math.cos(a) * rr, 3.365 + t * 0.52, bz + Math.sin(a) * rr * 0.9, c, 1.8 + 1.0 * rng(), rng(), 0.14, 1.8);
+  }
+  return cloud.pack();
+}
+
+function buildCharms(theme) {
+  const stars = new Cloud();
+  const candy = new Cloud();
+  const rng = mulberry32(990231);
+  const red = hexToLinear('#ef4b46');
+  const cream = hexToLinear('#fff2db');
+  const warm = theme.fx.warm || hexToLinear('#ffcf94');
+  const goldHex = hexToLinear('#f6d79c');
+
+  // Little four-point gold stars hanging just off branch tips.
+  for (let i = 0; i < 42; i++) {
+    const y = 1.15 + rng() * 7.4;
+    const theta = 0.28 + rng() * 2.62;
+    const rad = treeEnvelopeAtY(y) * 0.94 + 0.19 + rng() * 0.12;
+    const x = Math.cos(theta) * rad, z = Math.sin(theta) * rad;
+    const c = mix3(goldHex, i % 5 === 0 ? warm : theme.fx.accent, 0.25 + rng() * 0.35);
+    stars.add(x, y, z, scale3(c, 0.95 + 0.4 * rng()), 6.2 + 6.2 * rng(), rng(), 0.85, 2.0 + rng() * 1.5);
+    stars.add(x + 0.10, y - 0.12, z + 0.04, scale3(c, 0.72), 2.2 + 2.0 * rng(), rng(), 0.6, 2.6);
+    stars.add(x - 0.12, y + 0.09, z - 0.03, scale3(c, 0.65), 1.8 + 1.8 * rng(), rng(), 0.5, 2.3);
+  }
+
+  // Four candy canes hooked on the lower boughs (red & cream stripes).
+  const canes = [
+    { th: 1.02, y: 1.42, s: 1.10 },
+    { th: 1.83, y: 1.22, s: 1.02 },
+    { th: 1.36, y: 2.55, s: 0.92 },
+    { th: 2.18, y: 2.20, s: 0.86 },
+  ];
+  for (const cane of canes) {
+    const rad = treeEnvelopeAtY(cane.y + 0.55) * 0.96 + 0.15;
+    const bx = Math.cos(cane.th) * rad;
+    const bz = Math.sin(cane.th) * rad;
+    const L = 0.92 * cane.s;
+    const R = 0.25 * cane.s;
+    const samples = 128;
+    for (let i = 0; i < samples; i++) {
+      const u = i / (samples - 1);
+      let lx, ly;
+      if (u < 0.6) {
+        const t = u / 0.6;
+        lx = 0; ly = L * t;
+      } else {
+        const a = Math.PI * (1 - (u - 0.6) / 0.4);
+        lx = R + Math.cos(a) * R;
+        ly = L + Math.sin(a) * R;
+      }
+      const stripe = Math.floor(u * 12) % 2 === 0;
+      const col = scale3(stripe ? red : cream, 0.72 + 0.28 * rng());
+      candy.add(
+        bx + lx * 0.78 + (rng() - 0.5) * 0.035,
+        cane.y + ly + (rng() - 0.5) * 0.025,
+        bz + 0.12 + lx * 0.28 + (rng() - 0.5) * 0.035,
+        col, 2.2 + 0.9 * rng(), rng(), 0.16, 1.5
+      );
+    }
+    // tiny gold ribbon at the crook
+    for (let k = 0; k < 10; k++) {
+      candy.add(bx + R * 0.6 + (rng() - 0.5) * 0.16, cane.y + L + R + (rng() - 0.5) * 0.08, bz + 0.12 + (rng() - 0.5) * 0.08, scale3(goldHex, 0.9 + 0.25 * rng()), 2.2 + 1.0 * rng(), rng(), 0.5, 2.3);
+    }
+  }
+  return { stars: stars.pack(), candy: candy.pack() };
+}
+
+/* --------------------------------------------------------------------------
    Whole world
    -------------------------------------------------------------------------- */
 
@@ -596,13 +879,18 @@ function buildWorld(theme) {
   const snow = buildSnow();
   const aura = buildAura(theme);
   const motes = buildMotes(theme);
-  const total = foliage.count + garland.count + halo.count + glints.count + ornaments.count + ground.count + ring.count + forest.count + snow.count + aura.count + motes.count;
+  const gifts = buildGifts();
+  const snowman = buildSnowman();
+  const charms = buildCharms(theme);
+  const stars = charms.stars;
+  const candy = charms.candy;
+  const total = foliage.count + garland.count + halo.count + glints.count + ornaments.count + ground.count + ring.count + forest.count + snow.count + aura.count + motes.count + gifts.count + snowman.count + stars.count + candy.count;
   return {
-    foliage, garland, halo, glints, ornaments, ground, ring, forest, snow, aura, motes,
+    foliage, garland, halo, glints, ornaments, ground, ring, forest, snow, aura, motes, gifts, snowman, stars, candy,
     counts: {
       foliage: foliage.count, garland: garland.count, halo: halo.count, glints: glints.count, ornaments: ornaments.count,
       ground: ground.count, ring: ring.count, forest: forest.count, snow: snow.count,
-      aura: aura.count, motes: motes.count, total,
+      aura: aura.count, motes: motes.count, gifts: gifts.count, snowman: snowman.count, stars: stars.count, candy: candy.count, total,
     },
   };
 }
