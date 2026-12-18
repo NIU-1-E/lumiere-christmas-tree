@@ -16,6 +16,15 @@ const HAND_CONNECTIONS = [
   [0, 17],
 ];
 
+// Sensitivity tuning (calibrated against MediaPipe's own gesture photos):
+// an open palm with four extended fingers lands at ~0.8–1.0, a fist at ~0–0.2,
+// and a victory / pointing pose in the neutral band. Thresholds are deliberately
+// generous and hysteresis + a short cooldown keep the two states from flapping.
+const HAND_OPEN_ENTER = 0.62;
+const HAND_CLOSE_ENTER = 0.34;
+const HAND_EVENT_COOLDOWN = 0.22;
+const HAND_DETECT_INTERVAL_MS = 36;
+
 function handAssetUrl(rel) {
   // The lite page lives in /lite/ while the vendor assets are shared at repo root.
   const dir = new URL('./', document.baseURI).pathname;
@@ -85,7 +94,7 @@ async function startHandTracking() {
     }
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
     });
     h.stream = stream;
     const video = dom.handVideo;
@@ -112,9 +121,12 @@ async function startHandTracking() {
     const opts = {
       runningMode: 'VIDEO',
       numHands: 1,
-      minHandDetectionConfidence: 0.52,
-      minHandPresenceConfidence: 0.52,
-      minTrackingConfidence: 0.52,
+      // Lower confidence thresholds: dim rooms + a bright screen are exactly the
+      // hard case for hand detection; false positives are filtered by the
+      // openness state machine, so err on the side of catching the hand.
+      minHandDetectionConfidence: 0.35,
+      minHandPresenceConfidence: 0.35,
+      minTrackingConfidence: 0.35,
     };
     let detector = null;
     let lastErr = null;
@@ -154,6 +166,9 @@ async function startHandTracking() {
     h.busy = false;
     h.mode = null;
     h.expanded = false;
+    h.lastEventAt = -1000;
+    h.misses = 0;
+    h.metrics = null;
     h.runId = (h.runId || 0) + 1;
     setHandStatus('等待手掌入镜…', true);
     syncHandUI();
@@ -195,6 +210,9 @@ function stopHandTracking(silent = false) {
   h.expanded = false;
   h.busy = false;
   h.simulated = false;
+  h.lastEventAt = -1000;
+  h.misses = 0;
+  h.metrics = null;
   if (dom.handCanvas) {
     const ctx = dom.handCanvas.getContext('2d');
     if (ctx) ctx.clearRect(0, 0, dom.handCanvas.width, dom.handCanvas.height);
@@ -235,11 +253,19 @@ function computeHandOpenness(lm) {
   let extended = 0;
   for (let k = 0; k < 4; k++) {
     sum += dist(0, tips[k]) / palm;
-    if (dist(0, tips[k]) > dist(0, pips[k]) * 1.10) extended++;
+    if (dist(0, tips[k]) > dist(0, pips[k]) * 1.08) extended++;
   }
-  const spread = clamp((sum / 4 - 1.10) / (1.86 - 1.10), 0, 1);
-  const open = clamp(spread * 0.68 + (extended / 4) * 0.32, 0, 1);
-  return open < 0.16 ? 0 : open > 0.84 ? 1 : open;
+  const avg = sum / 4;
+  // Extended-finger count is the most stable signal across hand sizes, lighting
+  // and tilt; fingertip reach adds continuous nuance for half-open poses.
+  const spread = clamp((avg - 0.90) / (1.60 - 0.90), 0, 1);
+  const extScore = extended / 4;
+  const pinch = dist(4, 8) / palm;
+  let open = clamp(extScore * 0.56 + spread * 0.44, 0, 1);
+  // A thumb–index pinch counts as "gather" even if the other fingers stay up.
+  if (pinch < 0.34) open = Math.min(open, 0.16);
+  state.hand.metrics = { avg: +avg.toFixed(2), ext: extended, pinch: +pinch.toFixed(2), open: +open.toFixed(2) };
+  return open < 0.12 ? 0 : open > 0.90 ? 1 : open;
 }
 
 function drawHandOverlay(lm) {
@@ -281,27 +307,33 @@ function drawHandOverlay(lm) {
 function updateHandStatus() {
   const h = state.hand;
   if (!h.seen) { setHandStatus('等待手掌入镜…', true); return; }
-  if (h.open > 0.66) setHandStatus('张掌 · 放  /  Star dust', false);
-  else if (h.open < 0.34) setHandStatus('握拳 · 收  /  Gather', false);
+  if (h.open > HAND_OPEN_ENTER) setHandStatus('张掌 · 放  /  Star dust', false);
+  else if (h.open < HAND_CLOSE_ENTER) setHandStatus('握拳 · 收  /  Gather', false);
   else setHandStatus('缓缓握拳或张掌…', false);
+  if (dom.handMeterFill) dom.handMeterFill.style.transform = `scaleX(${h.open.toFixed(3)})`;
+  if (dom.handPanel) dom.handPanel.classList.toggle('is-open', h.open > HAND_OPEN_ENTER);
+  if (dom.handPanel) dom.handPanel.classList.toggle('is-closed', h.open < HAND_CLOSE_ENTER);
 }
 
 function handApplyLandmarks(lm) {
   const h = state.hand;
   if (h.simulated) return;
   if (!lm) {
-    if (h.seen) {
+    // Small tracking gaps are normal at 20–30 fps. Keep the last pose for a
+    // quarter second before showing "waiting" or dropping the overlay.
+    if (h.seen && state.time - h.lastSeenAt > 0.30) {
       h.seen = false;
       setHandStatus('等待手掌入镜…', true);
+      drawHandOverlay(null);
     }
-    drawHandOverlay(null);
     return;
   }
   const raw = computeHandOpenness(lm);
   if (raw === null) return;
   h.seen = true;
   h.lastSeenAt = state.time;
-  h.raw = h.raw === null ? raw : h.raw + (raw - h.raw) * 0.48;
+  h.misses = 0;
+  h.raw = h.raw === null ? raw : h.raw + (raw - h.raw) * 0.64;
   h.target = clamp(h.raw, 0, 1);
   // Mirror x so moving the hand to the viewer's right turns the tree the same way.
   h.x = clamp(1 - (lm[0].x + lm[9].x) / 2, 0, 1);
@@ -315,7 +347,7 @@ function handDetectTick(nowMs) {
   if (!h.active || !h.detector || !h.video) return;
   h.raf = requestAnimationFrame(handDetectTick);
   if (document.hidden) return;
-  if (nowMs - h.lastDetectAt < 55) return;
+  if (nowMs - h.lastDetectAt < HAND_DETECT_INTERVAL_MS) return;
   h.lastDetectAt = nowMs;
   const v = h.video;
   if (v.readyState < 2 || !v.videoWidth) return;
@@ -379,18 +411,23 @@ function updateHand(dt) {
       updateHandStatus();
     }
   }
-  h.open += (h.target - h.open) * Math.min(1, dt * 6.5);
+  h.open += (h.target - h.open) * Math.min(1, dt * 11);
   if (h.seen) {
-    if (h.open > 0.78 && h.mode !== 'open') {
-      h.mode = 'open';
-      h.expanded = true;
-      handOpenEvent();
-      updateHandStatus();
-    } else if (h.open < 0.24 && h.mode !== 'closed') {
-      h.mode = 'closed';
-      h.expanded = false;
-      handCloseEvent();
-      updateHandStatus();
+    updateHandStatus();
+    if (h.open > HAND_OPEN_ENTER && h.mode !== 'open') {
+      if (state.time - h.lastEventAt > HAND_EVENT_COOLDOWN) {
+        h.lastEventAt = state.time;
+        h.mode = 'open';
+        h.expanded = true;
+        handOpenEvent();
+      }
+    } else if (h.open < HAND_CLOSE_ENTER && h.mode !== 'closed') {
+      if (state.time - h.lastEventAt > HAND_EVENT_COOLDOWN) {
+        h.lastEventAt = state.time;
+        h.mode = 'closed';
+        h.expanded = false;
+        handCloseEvent();
+      }
     }
     if (!h.simulated) {
       const dx = h.x - 0.5;
@@ -400,5 +437,7 @@ function updateHand(dt) {
         state.lastInteract = state.time;
       }
     }
+  } else if (dom.handMeterFill) {
+    dom.handMeterFill.style.transform = 'scaleX(0.5)';
   }
 }
