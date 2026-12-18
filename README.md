@@ -4,10 +4,9 @@
 
 **稳定访问：<https://niu-1-e.github.io/lumiere-christmas-tree/>**
 
-备用（同仓库的 GitHub Pages 站点，全球 CDN，HTTPS）：
+备用（同一站点的轻量版：无内嵌字体、gzip 后约 60 KB，加载更快）：
 
-- 轻量版（无内嵌字体，221 KB）：<https://niu-1-e.github.io/lumiere-christmas-tree/lite/>
-- jsDelivr 镜像：<https://cdn.jsdelivr.net/gh/NIU-1-E/lumiere-christmas-tree@main/index.html>
+- 轻量版：<https://niu-1-e.github.io/lumiere-christmas-tree/lite/>
 - 源码仓库：<https://github.com/NIU-1-E/lumiere-christmas-tree>
 
 ![LUMIÈRE 粒子圣诞树](preview.png)
