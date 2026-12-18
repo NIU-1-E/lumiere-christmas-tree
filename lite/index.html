@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LUMIÈRE">
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="LUMIÈRE · 把心愿，留在冬夜。一座由 66,821 粒微光长成的实时粒子冷杉，可拖动环绕、双指旋转、轻点与长按绽放烟花。">
+  <meta name="description" content="LUMIÈRE · 把心愿，留在冬夜。一座由 74,099 粒微光长成的实时粒子冷杉，可拖动环绕、双指旋转、隔空手势收放，还能生成给朋友的寄语图片。">
   <meta name="color-scheme" content="dark">
   <title>把心愿，留在冬夜 · LUMIÈRE</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23050f13'/%3E%3Cpath d='M12 2.5c.6 5.4 4.1 8.9 9.5 9.5-5.4.6-8.9 4.1-9.5 9.5-.6-5.4-4.1-8.9-9.5-9.5 5.4-.6 8.9-4.1 9.5-9.5Z' fill='%23f2d3a0'/%3E%3C/svg%3E">
@@ -1539,6 +1539,72 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .hand-panel { left: 16px; bottom: calc(114px + env(safe-area-inset-bottom, 0px)); width: 100px; }
 }
 
+/* ---- generated note image preview --------------------------------------- */
+.note-url-link {
+  display: block;
+  margin: 11px auto 0;
+  padding: 4px 6px;
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  text-align: center;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  transition: color 0.25s;
+}
+.note-url-link:hover { color: var(--accent); }
+.card-dialog { width: min(660px, calc(100vw - 28px)); }
+.card-dialog .dialog-lead { margin-bottom: 12px; }
+.card-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+#note-card-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(64vh, 900px);
+  border: 1px solid rgba(246, 239, 223, 0.17);
+  border-radius: 15px;
+  background: #031014;
+  box-shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+.card-longpress-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.card-longpress-tip::before { content: '↓'; color: var(--accent); font-size: 11px; }
+.card-longpress-tip:hover { color: var(--ivory); border-color: var(--hair-strong); }
+.card-actions { flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 600px) {
+  .card-dialog .dialog-inner { padding: 22px 14px 18px; }
+  .card-dialog .dialog-lead { margin-bottom: 10px; }
+  #note-card-img { max-height: 59vh; border-radius: 12px; }
+  .card-preview-wrap { gap: 6px; margin-bottom: 11px; }
+  .card-longpress-tip { font-size: 9px; padding: 4px 9px; }
+  .card-actions { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .card-actions .dialog-sign { text-align: center; }
+  .card-dialog .note-buttons { display: flex; flex-wrap: wrap; justify-content: stretch; gap: 6px; }
+  .card-dialog #note-card-save { flex: 1.3; }
+  .card-dialog #note-card-share { flex: 1; }
+  .card-dialog #note-card-back { order: 3; flex: 1 0 100%; }
+  .note-url-link { font-size: 9.5px; margin-top: 9px; }
+}
+
   </style>
 </head>
 <body class="is-loading" data-theme="midnight">
@@ -1579,7 +1645,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>星夜限定 · WINTER SOLSTICE</p>
       <h1><span class="h1-line">把心愿，</span><span class="h1-line h1-warm">留在冬夜</span></h1>
       <p class="latin">A wish the winter keeps.</p>
-      <p class="lede">雪会落满来路，而光会记得你。<br><span>一座由 <strong id="particle-count">64,000</strong> 粒微光长成的冷杉，在结霜的湖畔为你亮起。</span></p>
+      <p class="lede">雪会落满来路，而光会记得你。<br><span>一座由 <strong id="particle-count">74,099</strong> 粒微光长成的冷杉，在结霜的湖畔为你亮起。</span></p>
       <div class="hints" aria-hidden="true">
         <span class="hint-desktop"><i>拖拽</i> 环绕</span>
         <span class="hint-desktop"><i>滚轮</i> 缩放</span>
@@ -1611,7 +1677,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       </div>
       <div class="stats" aria-hidden="true">
         <span><i class="live-dot"></i><span id="stat-fps">60</span> FPS</span>
-        <span><span id="stat-particles">64,000</span> 光粒</span>
+        <span><span id="stat-particles">74,099</span> 光粒</span>
         <span>WEBGL 2</span>
       </div>
     </div>
@@ -1775,16 +1841,33 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <label><span>你的署名</span><input id="note-from-input" type="text" maxlength="16" placeholder="你的名字 / 昵称" autocomplete="off"></label>
         <label class="note-field-wide"><span>寄语 <em id="note-count">0 / 90</em></span><textarea id="note-msg-input" maxlength="90" rows="2" placeholder="写一句想对朋友说的话…"></textarea></label>
       </div>
-      <div class="note-link-row" id="note-link-row" hidden>
-        <input id="note-link" type="text" readonly aria-label="分享链接">
-        <button id="note-copy" class="btn-secondary" type="button">复制</button>
-      </div>
       <div class="dialog-actions note-actions">
         <span class="dialog-sign">— LUMIÈRE · MMXXVI</span>
         <div class="note-buttons">
           <button id="note-clear" type="button" class="note-text-btn">恢复默认</button>
           <button id="note-close" class="btn-secondary" type="button">收起</button>
-          <button id="note-share" class="btn-primary" type="button">生成分享链接</button>
+          <button id="note-share" class="btn-primary" type="button">生成寄语图片</button>
+        </div>
+      </div>
+      <button id="note-share-link" class="note-url-link" type="button">或复制一条打开即读的网页链接</button>
+    </div>
+  </dialog>
+
+  <dialog id="card-dialog" class="dialog card-dialog" aria-labelledby="card-title">
+    <div class="dialog-inner">
+      <p class="micro">A NOTE FOR A FRIEND · 已装进一张星夜卡片</p>
+      <h2 id="card-title">给朋友的寄语图片</h2>
+      <p class="dialog-lead">保存下来直接发给朋友，或者长按图片保存 / 分享。图片里只有你的寄语、称呼与署名，没有一长串网址。</p>
+      <div class="card-preview-wrap">
+        <img id="note-card-img" alt="给朋友的寄语图片" decoding="async">
+        <button id="note-card-longpress" class="card-longpress-tip" type="button" aria-label="保存图片">长按图片保存 / 发送给朋友</button>
+      </div>
+      <div class="dialog-actions card-actions">
+        <span class="dialog-sign">— LUMIÈRE · MMXXVI</span>
+        <div class="note-buttons">
+          <button id="note-card-back" class="btn-secondary" type="button">返回修改</button>
+          <button id="note-card-save" class="btn-primary" type="button">保存图片</button>
+          <button id="note-card-share" class="btn-secondary" type="button" hidden>直接分享</button>
         </div>
       </div>
     </div>
@@ -3121,11 +3204,14 @@ function buildGarland(theme) {
     { start: 0.86, end: 8.98, turns: 3.25, theta0: 0.65, dir: 1, segs: 5, sag: 0.22, offset: 0.105, n: 1800, regular: 1.20 + 0.58 },
     { start: 2.10, end: 8.68, turns: 2.68, theta0: 2.40, dir: -1, segs: 4, sag: 0.23, offset: 0.135, n: 1500, regular: 1.15 + 0.56 },
     { start: 3.35, end: 8.42, turns: 2.05, theta0: 4.20, dir: 1, segs: 4, sag: 0.15, offset: 0.17, n: 1100, regular: 1.10 + 0.46 },
+    // A finer frost-silver ribbon threaded between the gold ones: it fills the
+    // silhouette and catches the light like a cold thread of stars.
+    { start: 1.52, end: 8.14, turns: 2.38, theta0: 1.62, dir: -1, segs: 5, sag: 0.19, offset: 0.158, n: 1250, regular: 1.08 + 0.42 },
   ];
 
   for (let sIdx = 0; sIdx < strands.length; sIdx++) {
     const st = strands[sIdx];
-    const baseCol = theme.garland[sIdx % theme.garland.length];
+    const baseCol = sIdx === 3 ? theme.fx.cool : theme.garland[sIdx % theme.garland.length];
     const regBase = st.regular;
     for (let k = 0; k < st.n; k++) {
       const u = k / (st.n - 1);
@@ -3466,6 +3552,286 @@ function buildMotes(theme) {
 }
 
 /* --------------------------------------------------------------------------
+   Ground-level keepsakes: wrapped presents, a snowman and little hanging charms
+   Still pure particle clouds, so they inherit bloom, additive glow and the same
+   snow-lit palette as the rest of the night.
+   -------------------------------------------------------------------------- */
+
+function buildGifts() {
+  const cloud = new Cloud();
+  const rng = mulberry32(771203);
+  const red = hexToLinear('#dd4c46');
+  const green = hexToLinear('#2f8b62');
+  const teal = hexToLinear('#2c8fa0');
+  const rose = hexToLinear('#d8788f');
+  const gold = hexToLinear('#f5d394');
+  const ivory = hexToLinear('#fff1d8');
+  const boxes = [
+    { x: -1.16, z: 2.80, w: 1.42, h: 1.00, d: 1.05, rot: 0.28, c: red, ribbon: gold },
+    { x: 1.08, z: 2.92, w: 1.06, h: 0.86, d: 0.92, rot: -0.32, c: teal, ribbon: gold },
+    { x: 2.12, z: 2.18, w: 0.94, h: 0.73, d: 0.83, rot: 0.50, c: green, ribbon: ivory },
+    { x: -2.24, z: 2.02, w: 0.90, h: 0.69, d: 0.78, rot: -0.45, c: rose, ribbon: gold },
+    { x: -0.14, z: 3.36, w: 0.84, h: 0.61, d: 0.74, rot: 0.10, c: gold, ribbon: red },
+  ];
+  const spring = hexToLinear('#f7e6bf');
+
+  for (const b of boxes) {
+    const area = b.w * b.h + b.w * b.d + b.h * b.d;
+    const n = Math.round(area * 165);
+    const rw = Math.min(b.w, b.d) * 0.085;
+    const co = Math.cos(b.rot), si = Math.sin(b.rot);
+    const addBoxPt = (lx, ly, lz, shade, ribbon) => {
+      const wx = b.x + lx * co - lz * si;
+      const wz = b.z + lx * si + lz * co;
+      const wy = 0.052 + ly;
+      let col;
+      if (ribbon) col = scale3(mix3(b.ribbon, ivory, 0.28 + 0.3 * rng()), 0.95 + 0.32 * rng());
+      else {
+        col = scale3(b.c, shade * (0.82 + 0.38 * rng()));
+        if (rng() < 0.055) col = mix3(col, ivory, 0.42);
+      }
+      cloud.add(wx, wy, wz, col, (ribbon ? 2.15 : 1.6) + (ribbon ? 0.8 : 1.05) * rng(), rng(), 0.12 + 0.2 * rng(), 1.3 + 1.5 * rng());
+    };
+    const weights = [b.w * b.d, b.w * b.h, b.w * b.h, b.d * b.h, b.d * b.h];
+    const totalW = weights.reduce((a, c) => a + c, 0);
+    for (let i = 0; i < n; i++) {
+      let r = rng() * totalW;
+      let face = 0;
+      while (face < 4 && r > weights[face]) { r -= weights[face]; face++; }
+      let lx = 0, ly = 0, lz = 0, shade = 1, ribbon = false;
+      if (face === 0) {
+        lx = (rng() - 0.5) * b.w; ly = b.h; lz = (rng() - 0.5) * b.d;
+        shade = 1.14; ribbon = Math.abs(lx) < rw || Math.abs(lz) < rw;
+      } else if (face === 1) {
+        lx = (rng() - 0.5) * b.w; ly = rng() * b.h; lz = b.d / 2;
+        shade = 1.02; ribbon = Math.abs(lx) < rw;
+      } else if (face === 2) {
+        lx = (rng() - 0.5) * b.w; ly = rng() * b.h; lz = -b.d / 2;
+        shade = 0.70; ribbon = Math.abs(lx) < rw;
+      } else if (face === 3) {
+        lx = b.w / 2; ly = rng() * b.h; lz = (rng() - 0.5) * b.d;
+        shade = 0.86; ribbon = Math.abs(lz) < rw;
+      } else {
+        lx = -b.w / 2; ly = rng() * b.h; lz = (rng() - 0.5) * b.d;
+        shade = 0.80; ribbon = Math.abs(lz) < rw;
+      }
+      addBoxPt(lx, ly, lz, shade, ribbon);
+    }
+    // Bright hairline edges keep the present silhouettes legible through the
+    // additive glow of the boughs behind them.
+    const edgeCol = mix3(b.c, ivory, 0.55);
+    const addEdge = (x0, y0, z0, x1, y1, z1) => {
+      const len = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+      const steps = Math.max(5, Math.round(len * 12));
+      for (let k = 0; k < steps; k++) {
+        const t = k / Math.max(1, steps - 1);
+        const lx = lerp(x0, x1, t) + (rng() - 0.5) * 0.022;
+        const ly = lerp(y0, y1, t) + (rng() - 0.5) * 0.022;
+        const lz = lerp(z0, z1, t) + (rng() - 0.5) * 0.022;
+        cloud.add(
+          b.x + lx * co - lz * si, 0.052 + ly, b.z + lx * si + lz * co,
+          scale3(edgeCol, 0.95 + 0.3 * rng()), 1.8 + 0.95 * rng(), rng(), 0.28, 1.9
+        );
+      }
+    };
+    const hw = b.w / 2, hd = b.d / 2;
+    addEdge(-hw, b.h, -hd, hw, b.h, -hd);
+    addEdge(-hw, b.h, hd, hw, b.h, hd);
+    addEdge(-hw, b.h, -hd, -hw, b.h, hd);
+    addEdge(hw, b.h, -hd, hw, b.h, hd);
+    addEdge(-hw, 0.01, hd, -hw, b.h, hd);
+    addEdge(hw, 0.01, hd, hw, b.h, hd);
+    addEdge(-hw, 0.01, -hd, -hw, b.h, -hd);
+    addEdge(hw, 0.01, -hd, hw, b.h, -hd);
+    // A little ribbon bow on the lid, drawn as two loops and a knot.
+    const bowY = 0.052 + b.h + 0.10;
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 28; k++) {
+        const a = (k / 28) * TAU;
+        const lx = side * (0.14 + Math.cos(a) * 0.17);
+        const ly = Math.sin(a) * 0.13 + 0.05;
+        const lz = (rng() - 0.5) * 0.07;
+        const col = scale3(mix3(b.ribbon, spring, 0.2 + 0.28 * rng()), 0.95 + 0.25 * rng());
+        cloud.add(b.x + lx * co - lz * si, bowY + ly, b.z + lx * si + lz * co, col, 2.0 + 0.75 * rng(), rng(), 0.42, 1.9);
+      }
+    }
+    for (let k = 0; k < 14; k++) {
+      const a = rng() * TAU, rr = rng() * 0.075;
+      cloud.add(b.x + Math.cos(a) * rr, bowY + 0.03 + Math.sin(a) * rr * 0.7, b.z + 0.02, scale3(b.ribbon, 1.0 + 0.25 * rng()), 2.4 + 0.7 * rng(), rng(), 0.3, 2.0);
+    }
+  }
+  return cloud.pack();
+}
+
+function buildSnowman() {
+  const cloud = new Cloud();
+  const rng = mulberry32(20261224);
+  const snow = hexToLinear('#f1f8ff');
+  const blue = hexToLinear('#9cc7de');
+  const coal = hexToLinear('#12161b');
+  const carrot = hexToLinear('#ff8b2b');
+  const red = hexToLinear('#e24944');
+  const redDark = hexToLinear('#9c2f32');
+  const brown = hexToLinear('#8a5c38');
+  const hat = hexToLinear('#1d252e');
+  const gold = hexToLinear('#f4d190');
+  const bx = 2.80, bz = 2.36;
+
+  const sphere = (cy, r, n) => {
+    for (let i = 0; i < n; i++) {
+      const u = rng() * 2 - 1;
+      const a = rng() * TAU;
+      const q = Math.sqrt(Math.max(0, 1 - u * u));
+      const nx = q * Math.cos(a), ny = u, nz = q * Math.sin(a);
+      const front = clamp(nz * 0.48 + ny * 0.32 + 0.50, 0, 1);
+      let col = mix3(blue, snow, 0.28 + 0.58 * front);
+      col = scale3(col, (0.50 + 0.52 * front) * (0.82 + 0.36 * rng()));
+      cloud.add(bx + nx * r, cy + ny * r, bz + nz * r, col, 1.65 + 1.2 * rng(), rng(), 0.22 + 0.35 * rng(), 1.1 + 1.5 * rng());
+    }
+  };
+  sphere(0.88, 0.86, 800);
+  sphere(2.04, 0.62, 560);
+  sphere(2.90, 0.47, 400);
+
+  const dot = (x, y, z, color, size, n = 9, spread = 0.025) => {
+    for (let i = 0; i < n; i++) {
+      cloud.add(
+        x + (rng() - 0.5) * spread, y + (rng() - 0.5) * spread, z + (rng() - 0.5) * spread * 0.6,
+        scale3(color, 0.65 + 0.35 * rng()), size * (0.8 + 0.35 * rng()), rng(), 0.15, 1.3
+      );
+    }
+  };
+  // coal eyes, a smile and three buttons
+  dot(bx - 0.16, 2.99, bz + 0.427, coal, 2.9, 12, 0.035);
+  dot(bx + 0.16, 2.99, bz + 0.427, coal, 2.9, 12, 0.035);
+  for (let i = 0; i < 7; i++) {
+    const a = -0.72 + i * 0.24;
+    dot(bx + Math.sin(a) * 0.19, 2.775 - Math.cos(a * 1.5) * 0.045, bz + 0.405, coal, 2.2, 5, 0.02);
+  }
+  for (const yy of [2.23, 2.03, 1.83]) {
+    const zz = bz + Math.sqrt(Math.max(0.02, 0.62 * 0.62 - (yy - 2.04) * (yy - 2.04)));
+    dot(bx, yy, zz + 0.01, coal, 2.7, 10, 0.032);
+  }
+  // carrot nose, pointing towards the viewer
+  for (let i = 0; i < 78; i++) {
+    const t = rng();
+    const a = rng() * TAU;
+    const rr = (0.082 * (1 - t) + 0.014) * Math.sqrt(rng());
+    const yy = 2.88 + Math.cos(a) * rr * 0.85;
+    const zz = bz + 0.435 + t * 0.52;
+    const c = scale3(mix3(carrot, gold, 0.15 * t), 0.72 + 0.38 * rng());
+    cloud.add(bx + Math.sin(a) * rr * 0.9 + 0.015 * t, yy, zz, c, 2.5 - 1.0 * t + 0.4 * rng(), rng(), 0.12, 1.5);
+  }
+  // red scarf: a loop round the neck and a hanging tail with a gold fringe
+  for (let i = 0; i < 170; i++) {
+    const a = (i / 170) * TAU + rng() * 0.04;
+    const yy = 2.52 + Math.sin(a * 2) * 0.025 + (rng() - 0.5) * 0.07;
+    const rx = 0.49 + (rng() - 0.5) * 0.07;
+    const rz = 0.40 + (rng() - 0.5) * 0.06;
+    const c = scale3(mix3(red, redDark, 0.2 + 0.45 * rng()), 0.7 + 0.32 * rng());
+    cloud.add(bx + Math.cos(a) * rx, yy, bz + Math.sin(a) * rz, c, 2.0 + 1.0 * rng(), rng(), 0.18, 1.5);
+  }
+  for (let i = 0; i < 80; i++) {
+    const t = rng();
+    const c = scale3(mix3(red, redDark, 0.1 + 0.4 * rng()), 0.7 + 0.3 * rng());
+    cloud.add(bx + 0.43 + 0.11 * t + (rng() - 0.5) * 0.07, 2.47 - t * 0.78, bz + 0.27 + (rng() - 0.5) * 0.08, c, 2.0 + 1.0 * rng(), rng(), 0.2, 1.4);
+  }
+  for (let i = 0; i < 14; i++) {
+    cloud.add(bx + 0.43 + 0.11 * rng(), 1.68 - rng() * 0.08, bz + 0.27 + (rng() - 0.5) * 0.11, scale3(gold, 0.8 + 0.3 * rng()), 2.2, rng(), 0.4, 2.2);
+  }
+  // twig arms
+  const twig = (x0, y0, z0, x1, y1, z1, n) => {
+    for (let i = 0; i < n; i++) {
+      const t = rng();
+      cloud.add(
+        lerp(x0, x1, t) + (rng() - 0.5) * 0.04, lerp(y0, y1, t) + (rng() - 0.5) * 0.04, lerp(z0, z1, t) + (rng() - 0.5) * 0.04,
+        scale3(mix3(brown, gold, 0.14 * rng()), 0.55 + 0.35 * rng()), 1.7 + 1.0 * rng(), rng(), 0.25, 1.8
+      );
+    }
+  };
+  twig(bx - 0.54, 2.14, bz + 0.05, bx - 1.29, 2.47, bz + 0.16, 38);
+  twig(bx - 0.95, 2.31, bz + 0.11, bx - 1.10, 2.63, bz + 0.15, 12);
+  twig(bx + 0.54, 2.14, bz + 0.05, bx + 1.19, 2.44, bz + 0.17, 38);
+  twig(bx + 0.88, 2.29, bz + 0.12, bx + 1.05, 2.60, bz + 0.17, 12);
+  // top hat with a red band
+  for (let i = 0; i < 120; i++) {
+    const a = rng() * TAU, rr = Math.sqrt(rng()) * 0.64;
+    cloud.add(bx + Math.cos(a) * rr, 3.355 + (rng() - 0.5) * 0.025, bz + Math.sin(a) * rr * 0.82, scale3(hat, 0.7 + 0.35 * rng()), 1.9 + 1.0 * rng(), rng(), 0.16, 1.8);
+  }
+  for (let i = 0; i < 170; i++) {
+    const a = rng() * TAU;
+    const t = rng();
+    const rr = 0.36 + (rng() - 0.5) * 0.035;
+    const c = t > 0.34 && t < 0.52 ? scale3(red, 0.75 + 0.3 * rng()) : scale3(hat, 0.62 + 0.33 * rng());
+    cloud.add(bx + Math.cos(a) * rr, 3.365 + t * 0.52, bz + Math.sin(a) * rr * 0.9, c, 1.8 + 1.0 * rng(), rng(), 0.14, 1.8);
+  }
+  return cloud.pack();
+}
+
+function buildCharms(theme) {
+  const stars = new Cloud();
+  const candy = new Cloud();
+  const rng = mulberry32(990231);
+  const red = hexToLinear('#ef4b46');
+  const cream = hexToLinear('#fff2db');
+  const warm = theme.fx.warm || hexToLinear('#ffcf94');
+  const goldHex = hexToLinear('#f6d79c');
+
+  // Little four-point gold stars hanging just off branch tips.
+  for (let i = 0; i < 42; i++) {
+    const y = 1.15 + rng() * 7.4;
+    const theta = 0.28 + rng() * 2.62;
+    const rad = treeEnvelopeAtY(y) * 0.94 + 0.19 + rng() * 0.12;
+    const x = Math.cos(theta) * rad, z = Math.sin(theta) * rad;
+    const c = mix3(goldHex, i % 5 === 0 ? warm : theme.fx.accent, 0.25 + rng() * 0.35);
+    stars.add(x, y, z, scale3(c, 0.95 + 0.4 * rng()), 6.2 + 6.2 * rng(), rng(), 0.85, 2.0 + rng() * 1.5);
+    stars.add(x + 0.10, y - 0.12, z + 0.04, scale3(c, 0.72), 2.2 + 2.0 * rng(), rng(), 0.6, 2.6);
+    stars.add(x - 0.12, y + 0.09, z - 0.03, scale3(c, 0.65), 1.8 + 1.8 * rng(), rng(), 0.5, 2.3);
+  }
+
+  // Four candy canes hooked on the lower boughs (red & cream stripes).
+  const canes = [
+    { th: 1.02, y: 1.42, s: 1.10 },
+    { th: 1.83, y: 1.22, s: 1.02 },
+    { th: 1.36, y: 2.55, s: 0.92 },
+    { th: 2.18, y: 2.20, s: 0.86 },
+  ];
+  for (const cane of canes) {
+    const rad = treeEnvelopeAtY(cane.y + 0.55) * 0.96 + 0.15;
+    const bx = Math.cos(cane.th) * rad;
+    const bz = Math.sin(cane.th) * rad;
+    const L = 0.92 * cane.s;
+    const R = 0.25 * cane.s;
+    const samples = 128;
+    for (let i = 0; i < samples; i++) {
+      const u = i / (samples - 1);
+      let lx, ly;
+      if (u < 0.6) {
+        const t = u / 0.6;
+        lx = 0; ly = L * t;
+      } else {
+        const a = Math.PI * (1 - (u - 0.6) / 0.4);
+        lx = R + Math.cos(a) * R;
+        ly = L + Math.sin(a) * R;
+      }
+      const stripe = Math.floor(u * 12) % 2 === 0;
+      const col = scale3(stripe ? red : cream, 0.72 + 0.28 * rng());
+      candy.add(
+        bx + lx * 0.78 + (rng() - 0.5) * 0.035,
+        cane.y + ly + (rng() - 0.5) * 0.025,
+        bz + 0.12 + lx * 0.28 + (rng() - 0.5) * 0.035,
+        col, 2.2 + 0.9 * rng(), rng(), 0.16, 1.5
+      );
+    }
+    // tiny gold ribbon at the crook
+    for (let k = 0; k < 10; k++) {
+      candy.add(bx + R * 0.6 + (rng() - 0.5) * 0.16, cane.y + L + R + (rng() - 0.5) * 0.08, bz + 0.12 + (rng() - 0.5) * 0.08, scale3(goldHex, 0.9 + 0.25 * rng()), 2.2 + 1.0 * rng(), rng(), 0.5, 2.3);
+    }
+  }
+  return { stars: stars.pack(), candy: candy.pack() };
+}
+
+/* --------------------------------------------------------------------------
    Whole world
    -------------------------------------------------------------------------- */
 
@@ -3481,13 +3847,18 @@ function buildWorld(theme) {
   const snow = buildSnow();
   const aura = buildAura(theme);
   const motes = buildMotes(theme);
-  const total = foliage.count + garland.count + halo.count + glints.count + ornaments.count + ground.count + ring.count + forest.count + snow.count + aura.count + motes.count;
+  const gifts = buildGifts();
+  const snowman = buildSnowman();
+  const charms = buildCharms(theme);
+  const stars = charms.stars;
+  const candy = charms.candy;
+  const total = foliage.count + garland.count + halo.count + glints.count + ornaments.count + ground.count + ring.count + forest.count + snow.count + aura.count + motes.count + gifts.count + snowman.count + stars.count + candy.count;
   return {
-    foliage, garland, halo, glints, ornaments, ground, ring, forest, snow, aura, motes,
+    foliage, garland, halo, glints, ornaments, ground, ring, forest, snow, aura, motes, gifts, snowman, stars, candy,
     counts: {
       foliage: foliage.count, garland: garland.count, halo: halo.count, glints: glints.count, ornaments: ornaments.count,
       ground: ground.count, ring: ring.count, forest: forest.count, snow: snow.count,
-      aura: aura.count, motes: motes.count, total,
+      aura: aura.count, motes: motes.count, gifts: gifts.count, snowman: snowman.count, stars: stars.count, candy: candy.count, total,
     },
   };
 }
@@ -3943,6 +4314,8 @@ class Renderer {
     this._drawSparkBatch(frame, 'garland', { mirror: false, batch: 1, shape: 0 });
     this._drawSparkBatch(frame, 'halo', { mirror: false, batch: 1, shape: 1 });
     this._drawSparkBatch(frame, 'glints', { mirror: false, batch: 1, shape: 1 });
+    this._drawSparkBatch(frame, 'candy', { mirror: false, batch: 1, shape: 0 });
+    this._drawSparkBatch(frame, 'stars', { mirror: false, batch: 1, shape: 1 });
     this._drawSparkBatch(frame, 'motes', { mirror: false, batch: 6, shape: 1 });
 
     // Ground crystals, fairy ring, far forest, snow
@@ -3953,6 +4326,8 @@ class Renderer {
       mirror: false, batch: 4, shape: 2,
       fraction: clamp(frame.snowAmount === undefined ? 0.7 : frame.snowAmount, 0, 1),
     });
+    this._drawSparkBatch(frame, 'gifts', { mirror: false, batch: 8, shape: 0 });
+    this._drawSparkBatch(frame, 'snowman', { mirror: false, batch: 8, shape: 0 });
 
     // CPU-driven fireworks & wishing comets
     if (this.fx.count > 0) {
@@ -5090,9 +5465,8 @@ function updateHand(dt) {
 
 /* ---- 66-note.js ---- */
 /* ==========================================================================
-   A note for a friend — a shareable dedication carried by the link.
-   The note never touches the tree or local wish state; it lives in the URL
-   (?to=&from=&msg=), so a friend opens the link and reads it first thing.
+   A note for a friend — a dedication carried by a shareable greeting image
+   (and, optionally, by a link that opens the letter automatically).
    ========================================================================== */
 
 const NOTE_DEFAULT = {
@@ -5102,8 +5476,12 @@ const NOTE_DEFAULT = {
 };
 const NOTE_LIMITS = { to: 16, from: 16, msg: 90 };
 
-let noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: false, link: '' };
+let noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: false };
 let noteLastFocus = null;
+let noteCardBlob = null;
+let noteCardUrl = '';
+let noteCardName = 'lumiere-note.png';
+let noteCardReopen = false;
 
 function cleanNoteText(value, max) {
   const spaced = String(value == null ? '' : value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/\r/g, '');
@@ -5123,10 +5501,12 @@ function noteFromUrl() {
   try { sp = new URLSearchParams(location.search); } catch (_) { return null; }
   const hasAny = sp.has('to') || sp.has('from') || sp.has('msg');
   if (!hasAny) return null;
-  const to = cleanNoteText(sp.get('to'), NOTE_LIMITS.to) || NOTE_DEFAULT.to;
-  const from = cleanNoteText(sp.get('from'), NOTE_LIMITS.from) || NOTE_DEFAULT.from;
-  const msg = cleanNoteText(sp.get('msg'), NOTE_LIMITS.msg) || NOTE_DEFAULT.msg;
-  return { to, from, msg, shared: true };
+  return {
+    to: cleanNoteText(sp.get('to'), NOTE_LIMITS.to) || NOTE_DEFAULT.to,
+    from: cleanNoteText(sp.get('from'), NOTE_LIMITS.from) || NOTE_DEFAULT.from,
+    msg: cleanNoteText(sp.get('msg'), NOTE_LIMITS.msg) || NOTE_DEFAULT.msg,
+    shared: true,
+  };
 }
 
 function syncNoteCard() {
@@ -5169,8 +5549,6 @@ function openNoteDialog(fromLink = false) {
   if (typeof cancelPointerInteraction === 'function') cancelPointerInteraction();
   syncNoteInputs();
   noteLastFocus = document.activeElement;
-  if (dom.noteLinkRow) dom.noteLinkRow.hidden = !noteState.link;
-  if (dom.noteLink) dom.noteLink.value = noteState.link || '';
   dom.noteDialog.showModal();
   if (fromLink) dom.noteDialog.classList.add('is-shared');
   else dom.noteDialog.classList.remove('is-shared');
@@ -5181,7 +5559,7 @@ function closeNoteDialog() {
   if (dom.noteDialog && dom.noteDialog.open) dom.noteDialog.close();
 }
 
-async function copyNoteLink(text) {
+async function copyText(text) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
@@ -5203,36 +5581,97 @@ async function copyNoteLink(text) {
   }
 }
 
-async function shareNote() {
-  if (!dom.noteDialog) return;
+function buildWebNoteLink() {
   const n = currentNote();
-  noteState = { ...noteState, ...n, shared: false };
-  persistNoteDraft();
-  let url;
   try {
-    url = new URL(location.href);
+    const url = new URL(location.href);
     url.searchParams.set('to', n.to);
     url.searchParams.set('from', n.from);
     url.searchParams.set('msg', n.msg);
     url.hash = '';
     history.replaceState(null, '', url.toString());
-    noteState.link = url.toString();
+    return url.toString();
   } catch (_) {
-    noteState.link = location.href;
+    return location.href;
   }
-  if (dom.noteLinkRow) dom.noteLinkRow.hidden = false;
-  if (dom.noteLink) dom.noteLink.value = noteState.link;
-  const copied = await copyNoteLink(noteState.link);
-  if (copied) {
-    showToast('分享链接已复制 · 发给朋友吧', 2600);
-  } else {
-    showToast('链接已生成 · 请复制下方链接', 2600);
-    if (dom.noteLink) { dom.noteLink.focus({ preventScroll: true }); dom.noteLink.select(); }
+}
+
+async function copyWebNoteLink() {
+  persistNoteDraft();
+  const link = buildWebNoteLink();
+  const ok = await copyText(link);
+  if (ok) showToast('网页链接已复制 · 朋友打开会自动展开寄语', 2700);
+  else showToast('链接已写入地址栏 · 可手动复制', 2400);
+}
+
+function saveNoteImage() {
+  if (!noteCardUrl) return;
+  try {
+    const a = document.createElement('a');
+    a.href = noteCardUrl;
+    a.download = noteCardName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('寄语图片已保存到相册 / 下载', 2200);
+  } catch (_) {
+    showToast('请长按图片保存', 2200);
+  }
+}
+
+async function shareNoteImageFile() {
+  if (!noteCardBlob) return;
+  try {
+    const file = new File([noteCardBlob], noteCardName, { type: 'image/png' });
+    if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
+      showToast('当前浏览器请长按图片保存 / 发送', 2300);
+      return;
+    }
+    await navigator.share({ files: [file], title: '给朋友的星夜寄语', text: '一封来自冬夜的寄语' });
+  } catch (err) {
+    if (err && err.name !== 'AbortError') showToast('分享没有完成，可长按图片保存', 2200);
+  }
+}
+
+async function makeNoteImage() {
+  if (!dom.noteShare || dom.noteShare.disabled) return;
+  dom.noteShare.disabled = true;
+  const oldLabel = dom.noteShare.textContent;
+  dom.noteShare.textContent = '正在绘制…';
+  try {
+    persistNoteDraft();
+    const n = currentNote();
+    const blob = await composeNoteCardBlob(n);
+    if (noteCardUrl) { try { URL.revokeObjectURL(noteCardUrl); } catch (_) {} }
+    noteCardBlob = blob;
+    noteCardUrl = URL.createObjectURL(blob);
+    noteCardName = noteCardFileName(n.to);
+    if (dom.noteCardImg) dom.noteCardImg.src = noteCardUrl;
+    let canShare = false;
+    try {
+      const file = new File([blob], noteCardName, { type: 'image/png' });
+      canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    } catch (_) {}
+    if (dom.noteCardShare) dom.noteCardShare.hidden = !canShare;
+    closeNoteDialog();
+    if (dom.cardDialog) {
+      dom.cardDialog.showModal();
+      dom.noteCardSave.focus({ preventScroll: true });
+    }
+    if (dom.noteCardImg) {
+      try { await dom.noteCardImg.decode(); } catch (_) {}
+    }
+  } catch (err) {
+    console.error('Note image generation failed', err);
+    showToast('图片生成失败，请再试一次', 2400);
+  } finally {
+    dom.noteShare.disabled = false;
+    dom.noteShare.textContent = oldLabel;
   }
 }
 
 function resetNote() {
-  noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: true, link: '' };
+  noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: true };
   try { localStorage.removeItem('lumiere.note'); } catch (_) {}
   try {
     const url = new URL(location.href);
@@ -5241,8 +5680,6 @@ function resetNote() {
     url.searchParams.delete('msg');
     history.replaceState(null, '', url.toString());
   } catch (_) {}
-  if (dom.noteLinkRow) dom.noteLinkRow.hidden = true;
-  if (dom.noteLink) dom.noteLink.value = '';
   syncNoteInputs();
   syncNoteCard();
   showToast('已恢复默认寄语');
@@ -5253,16 +5690,16 @@ function initNote() {
   const fromUrl = noteFromUrl();
   let saved = null;
   try { saved = storageGet('note', null); } catch (_) {}
-  if (fromUrl) noteState = { ...fromUrl, autoOpened: false, link: '' };
+  if (fromUrl) noteState = { ...fromUrl, autoOpened: false };
   else if (saved && typeof saved === 'object') {
     noteState = {
       to: cleanNoteText(saved.to, NOTE_LIMITS.to) || NOTE_DEFAULT.to,
       from: cleanNoteText(saved.from, NOTE_LIMITS.from) || NOTE_DEFAULT.from,
       msg: cleanNoteText(saved.msg, NOTE_LIMITS.msg) || NOTE_DEFAULT.msg,
-      shared: false, autoOpened: true, link: '',
+      shared: false, autoOpened: true,
     };
   } else {
-    noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: true, link: '' };
+    noteState = { ...NOTE_DEFAULT, shared: false, autoOpened: true };
   }
   syncNoteCard();
   syncNoteInputs();
@@ -5271,13 +5708,8 @@ function initNote() {
   for (const input of [dom.noteToInput, dom.noteFromInput, dom.noteMsgInput]) {
     if (input) input.addEventListener('input', persistNoteDraft);
   }
-  if (dom.noteShare) dom.noteShare.addEventListener('click', shareNote);
-  if (dom.noteCopy) dom.noteCopy.addEventListener('click', async () => {
-    if (!dom.noteLink || !dom.noteLink.value) return;
-    const ok = await copyNoteLink(dom.noteLink.value);
-    showToast(ok ? '链接已复制' : '请长按选中链接复制', 1800);
-    if (ok) { dom.noteLink.focus({ preventScroll: true }); dom.noteLink.select(); }
-  });
+  if (dom.noteShare) dom.noteShare.addEventListener('click', makeNoteImage);
+  if (dom.noteShareLink) dom.noteShareLink.addEventListener('click', copyWebNoteLink);
   if (dom.noteClear) dom.noteClear.addEventListener('click', resetNote);
   if (dom.noteClose) dom.noteClose.addEventListener('click', closeNoteDialog);
   dom.noteDialog.addEventListener('click', (e) => {
@@ -5287,6 +5719,22 @@ function initNote() {
     if (noteLastFocus && document.contains(noteLastFocus)) noteLastFocus.focus({ preventScroll: true });
     else if (dom.noteCard) dom.noteCard.focus({ preventScroll: true });
   });
+
+  if (dom.cardDialog) {
+    dom.cardDialog.addEventListener('click', (e) => {
+      if (e.target === dom.cardDialog) { noteCardReopen = false; dom.cardDialog.close(); }
+    });
+    dom.cardDialog.addEventListener('close', () => {
+      if (noteCardReopen) { noteCardReopen = false; openNoteDialog(false); return; }
+      if (dom.noteCard) dom.noteCard.focus({ preventScroll: true });
+    });
+    if (dom.noteCardSave) dom.noteCardSave.addEventListener('click', saveNoteImage);
+    if (dom.noteCardShare) dom.noteCardShare.addEventListener('click', shareNoteImageFile);
+    if (dom.noteCardBack) dom.noteCardBack.addEventListener('click', () => {
+      noteCardReopen = true;
+      dom.cardDialog.close();
+    });
+  }
 }
 
 function onRevealNote() {
@@ -5295,7 +5743,7 @@ function onRevealNote() {
   let tries = 0;
   const tick = () => {
     tries += 1;
-    if (state.fatal || noteState.autoOpened === false) return;
+    if (state.fatal) return;
     const ready = state.assembly >= 0.985 || state.reducedMotion || tries > 120;
     if (ready) {
       if (!dom.noteDialog || dom.noteDialog.open) return;
@@ -5306,6 +5754,486 @@ function onRevealNote() {
     setTimeout(tick, 100);
   };
   setTimeout(tick, 500);
+}
+
+
+/* ---- 67-card.js ---- */
+/* ==========================================================================
+   Shareable note card — a self-contained 1080×1620 winter greeting image.
+   Everything is drawn on a 2D canvas: midnight pine gradient, star dust,
+   a constellation fir, gold hairlines and the friend's message. No URL or
+   long query string ever appears on the card.
+   ========================================================================== */
+
+const NOTE_CARD_W = 1080;
+const NOTE_CARD_H = 1620;
+
+function noteCardColors() {
+  let cs;
+  try { cs = getComputedStyle(document.body); } catch (_) { cs = null; }
+  const pick = (name, fallback) => {
+    const v = cs ? String(cs.getPropertyValue(name) || '').trim() : '';
+    return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v : fallback;
+  };
+  return {
+    accent: pick('--accent', '#f2d3a0'),
+    accent2: pick('--accent2', '#ffb27b'),
+    ivory: '#f7f1e6',
+  };
+}
+
+function noteCardRgba(hex, a) {
+  let h = String(hex || '').replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  if (h.length !== 6) h = 'f2d3a0';
+  const n = parseInt(h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function cardRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function cardSparkle(ctx, cx, cy, r, color, alpha = 1) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const ang = -Math.PI / 2 + (i * Math.PI) / 4;
+    const rad = i % 2 === 0 ? r : r * 0.18;
+    const px = Math.cos(ang) * rad;
+    const py = Math.sin(ang) * rad;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function cardSpacedText(ctx, text, x, y, spacing, color, alpha = 1, align = 'center') {
+  ctx.save();
+  ctx.font = ctx.font || '500 20px sans-serif';
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  const chars = Array.from(String(text));
+  let total = 0;
+  const widths = [];
+  for (const ch of chars) {
+    const w = ctx.measureText(ch).width;
+    widths.push(w);
+    total += w + spacing;
+  }
+  total -= spacing;
+  let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+  for (let i = 0; i < chars.length; i++) {
+    ctx.fillText(chars[i], cx, y);
+    cx += widths[i] + spacing;
+  }
+  ctx.restore();
+}
+
+function cardWrapText(ctx, text, maxWidth) {
+  const lines = [];
+  const closing = '，。！？；：、）》」』】”’…';
+  const opening = '（《「『【“‘';
+  const paragraphs = String(text).split('\n');
+  for (const para of paragraphs) {
+    const chars = Array.from(para);
+    let line = '';
+    for (const ch of chars) {
+      const test = line + ch;
+      if (line && ctx.measureText(test).width > maxWidth) {
+        if (closing.includes(ch)) {
+          // Let closing punctuation hang at the end of a line instead of
+          // starting the next one with a lonely full stop or comma.
+          lines.push(line + ch);
+          line = '';
+          continue;
+        }
+        let carry = '';
+        if (opening.includes(line[line.length - 1])) {
+          carry = line[line.length - 1];
+          line = line.slice(0, -1);
+        }
+        lines.push(line.replace(/\s+$/, ''));
+        line = carry + ch.replace(/^\s+/, '');
+      } else {
+        line = test;
+      }
+    }
+    lines.push(line);
+  }
+  // collapse trailing blank lines while keeping intentional empty inner lines
+  while (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+  return lines.length ? lines : [''];
+}
+
+async function buildNoteCardCanvas(note) {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (_) {}
+  }
+  const W = NOTE_CARD_W;
+  const H = NOTE_CARD_H;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('CANVAS_2D_UNAVAILABLE');
+  const { accent, accent2, ivory } = noteCardColors();
+  const to = String(note.to || '远方的朋友').trim() || '远方的朋友';
+  const from = String(note.from || 'LUMIÈRE').trim() || 'LUMIÈRE';
+  const msg = String(note.msg || '愿今夜的星光，替你照亮来路。').trim() || '愿今夜的星光，替你照亮来路。';
+  const rand = mulberry32(20261218);
+
+  // ---- midnight sky ------------------------------------------------------
+  let g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#02090e');
+  g.addColorStop(0.36, '#06191f');
+  g.addColorStop(0.68, '#082326');
+  g.addColorStop(1, '#02090d');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  let rg = ctx.createRadialGradient(W * 0.68, H * 0.13, 20, W * 0.68, H * 0.13, W * 0.72);
+  rg.addColorStop(0, noteCardRgba(accent, 0.20));
+  rg.addColorStop(0.45, noteCardRgba(accent, 0.055));
+  rg.addColorStop(1, noteCardRgba(accent, 0));
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, W, H);
+
+  let rg2 = ctx.createRadialGradient(W * 0.2, H * 0.84, 10, W * 0.2, H * 0.84, W * 0.62);
+  rg2.addColorStop(0, noteCardRgba(accent2, 0.10));
+  rg2.addColorStop(1, noteCardRgba(accent2, 0));
+  ctx.fillStyle = rg2;
+  ctx.fillRect(0, 0, W, H);
+
+  // faint aurora veils
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 3; i++) {
+    const yy = 260 + i * 330;
+    const ag = ctx.createLinearGradient(0, 0, W, 0);
+    ag.addColorStop(0, noteCardRgba(accent, 0));
+    ag.addColorStop(0.42, noteCardRgba(accent, 0.055 - i * 0.012));
+    ag.addColorStop(0.62, noteCardRgba(accent2, 0.045));
+    ag.addColorStop(1, noteCardRgba(accent, 0));
+    ctx.strokeStyle = ag;
+    ctx.lineWidth = 60 + i * 24;
+    ctx.filter = 'blur(38px)';
+    ctx.beginPath();
+    ctx.moveTo(-80, yy + 150);
+    ctx.bezierCurveTo(W * 0.25, yy - 150, W * 0.58, yy + 230, W + 80, yy - 60);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // softly lit snow / stars
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 190; i++) {
+    const x = rand() * W;
+    const y = rand() * H;
+    const r = 0.7 + Math.pow(rand(), 2.4) * 2.6;
+    const a = 0.14 + rand() * 0.62;
+    const warm = rand() < 0.32;
+    ctx.fillStyle = warm ? noteCardRgba(accent, a) : `rgba(244,247,240,${a})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Larger four-point sparkles live in the margins and crown, so they never
+  // interrupt the strokes of the message itself.
+  const sparkleZones = [
+    [70, 150, 140, 1380],
+    [W - 150, W - 70, 140, 1380],
+    [230, W - 230, 80, 286],
+    [250, W - 250, 1210, 1500],
+  ];
+  for (let i = 0; i < 7; i++) {
+    const z = sparkleZones[i % sparkleZones.length];
+    const x = z[0] + rand() * (z[1] - z[0]);
+    const y = z[2] + rand() * (z[3] - z[2]);
+    cardSparkle(ctx, x, y, 6 + rand() * 8, i % 3 === 0 ? accent : ivory, 0.30 + rand() * 0.30);
+  }
+  ctx.restore();
+
+  // fine grain
+  for (let i = 0; i < 950; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${0.012 + rand() * 0.025})`;
+    ctx.fillRect(rand() * W, rand() * H, 1.2, 1.2);
+  }
+
+  // dark vignette keeps the typography calm
+  let vg = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.22, W / 2, H * 0.5, H * 0.72);
+  vg.addColorStop(0, 'rgba(0,4,7,0)');
+  vg.addColorStop(0.7, 'rgba(0,4,7,0.24)');
+  vg.addColorStop(1, 'rgba(0,4,7,0.68)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+
+  // ---- gold frame --------------------------------------------------------
+  ctx.save();
+  cardRoundRect(ctx, 36, 36, W - 72, H - 72, 36);
+  const frameGrad = ctx.createLinearGradient(0, 0, W, H);
+  frameGrad.addColorStop(0, noteCardRgba(accent, 0.62));
+  frameGrad.addColorStop(0.5, noteCardRgba(accent, 0.22));
+  frameGrad.addColorStop(1, noteCardRgba(accent, 0.55));
+  ctx.strokeStyle = frameGrad;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  cardRoundRect(ctx, 52, 52, W - 104, H - 104, 26);
+  ctx.strokeStyle = noteCardRgba(accent, 0.16);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+  for (const [sx, sy] of [[72, 72], [W - 72, 72], [72, H - 72], [W - 72, H - 72]]) {
+    cardSparkle(ctx, sx, sy, 8, accent, 0.8);
+  }
+
+  // ---- masthead ----------------------------------------------------------
+  cardSparkle(ctx, W / 2, 116, 13, accent, 0.95);
+  ctx.save();
+  ctx.fillStyle = ivory;
+  ctx.font = '500 49px "Cormorant Garamond", "Bodoni MT", Georgia, serif';
+  cardSpacedText(ctx, 'LUMIÈRE', W / 2, 191, 15, ivory, 0.96, 'center');
+  ctx.font = '500 19px "Noto Serif SC", "Songti SC", "STSong", serif';
+  cardSpacedText(ctx, 'A NOTE FOR A FRIEND  ·  冬夜手记', W / 2, 238, 4.5, accent, 0.88, 'center');
+  ctx.restore();
+
+  // hairline divider with a tiny centre diamond
+  const lineGrad = ctx.createLinearGradient(140, 0, W - 140, 0);
+  lineGrad.addColorStop(0, noteCardRgba(accent, 0));
+  lineGrad.addColorStop(0.5, noteCardRgba(accent, 0.5));
+  lineGrad.addColorStop(1, noteCardRgba(accent, 0));
+  ctx.fillStyle = lineGrad;
+  ctx.fillRect(140, 272, W - 280, 1.2);
+  cardSparkle(ctx, W / 2, 272.5, 5, accent, 0.85);
+
+  // ---- recipient ---------------------------------------------------------
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = accent;
+  ctx.font = '600 18px "Manrope", "Segoe UI", sans-serif';
+  cardSpacedText(ctx, 'TO', 116, 344, 6, accent, 0.9, 'left');
+  let toSize = 60;
+  const toMax = 810;
+  ctx.font = `500 ${toSize}px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif`;
+  while (toSize > 34 && ctx.measureText(`致 ${to}`).width > toMax) {
+    toSize -= 2;
+    ctx.font = `500 ${toSize}px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif`;
+  }
+  ctx.fillStyle = ivory;
+  ctx.fillText(`致 ${to}`, 114, 420);
+  ctx.restore();
+
+  const rule2 = ctx.createLinearGradient(114, 0, W - 116, 0);
+  rule2.addColorStop(0, noteCardRgba(accent, 0.42));
+  rule2.addColorStop(1, noteCardRgba(accent, 0));
+  ctx.fillStyle = rule2;
+  ctx.fillRect(114, 462, W - 232, 1.2);
+
+  // ---- message: auto-fit into 540px of vertical room ---------------------
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const msgX = 116;
+  const msgMaxW = W - 238;
+  const msgTop = 500;
+  const msgMaxH = 540;
+  const sizes = [64, 60, 56, 52, 48, 44, 40, 36];
+  let chosen = null;
+  for (const size of sizes) {
+    ctx.font = `500 ${size}px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif`;
+    const lines = cardWrapText(ctx, msg, msgMaxW);
+    const lineH = Math.round(size * 1.62);
+    if (lines.length * lineH <= msgMaxH) {
+      chosen = { size, lines, lineH };
+      break;
+    }
+  }
+  if (!chosen) {
+    ctx.font = '500 36px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif';
+    const lines = cardWrapText(ctx, msg, msgMaxW);
+    chosen = { size: 36, lines, lineH: 58 };
+  }
+  const { size, lines, lineH } = chosen;
+  ctx.font = `500 ${size}px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif`;
+  cardSparkle(ctx, 96, msgTop + 6, 6, accent, 0.62);
+  ctx.fillStyle = ivory;
+  let msgY = msgTop + Math.round(size * 0.64);
+  for (const line of lines) {
+    ctx.fillText(line, msgX, msgY);
+    msgY += lineH;
+  }
+  const msgBottom = msgTop + lines.length * lineH;
+  ctx.restore();
+
+  // ---- signature ---------------------------------------------------------
+  ctx.save();
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'alphabetic';
+  const sigSize = 35;
+  ctx.font = `500 ${sigSize}px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif`;
+  let fromSize = sigSize;
+  while (fromSize > 24 && ctx.measureText(`— ${from}`).width > 560) {
+    fromSize -= 2;
+    ctx.font = `500 ${fromSize}px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif`;
+  }
+  const sigY = msgBottom + 66;
+  ctx.fillStyle = accent;
+  ctx.fillText(`— ${from}`, W - 116, sigY);
+  ctx.fillStyle = noteCardRgba(ivory, 0.46);
+  ctx.font = '500 17px "Manrope", "Segoe UI", sans-serif';
+  cardSpacedText(ctx, 'WINTER SOLSTICE · MMXXVI', W - 116, sigY + 36, 2.6, ivory, 0.46, 'right');
+  ctx.restore();
+
+  // ---- constellation fir -------------------------------------------------
+  const treeTop = Math.max(sigY + 78, 1130);
+  const treeBottom = 1448;
+  if (treeBottom - treeTop > 130) {
+    drawConstellationTree(ctx, W / 2, treeTop, treeBottom, accent, accent2, ivory, rand);
+  }
+
+  // ---- footer ------------------------------------------------------------
+  ctx.save();
+  const fg = ctx.createLinearGradient(240, 0, W - 240, 0);
+  fg.addColorStop(0, noteCardRgba(accent, 0));
+  fg.addColorStop(0.5, noteCardRgba(accent, 0.34));
+  fg.addColorStop(1, noteCardRgba(accent, 0));
+  ctx.fillStyle = fg;
+  ctx.fillRect(240, 1480, W - 480, 1);
+  cardSparkle(ctx, W / 2, 1480.5, 5, accent, 0.75);
+  ctx.font = '500 25px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif';
+  cardSpacedText(ctx, '把心愿，留在冬夜', W / 2, 1526, 5, ivory, 0.68, 'center');
+  ctx.font = '500 15px "Manrope", "Segoe UI", sans-serif';
+  cardSpacedText(ctx, 'LUMIÈRE  ·  A REAL-TIME WEBGL NIGHT', W / 2, 1562, 3, accent, 0.58, 'center');
+  ctx.restore();
+
+  return canvas;
+}
+
+function drawConstellationTree(ctx, cx, top, bottom, accent, accent2, ivory, rand) {
+  const h = bottom - top;
+  const tiers = 6;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  // crown star + radial breath
+  const sg = ctx.createRadialGradient(cx, top + 12, 0, cx, top + 12, 72);
+  sg.addColorStop(0, noteCardRgba(accent, 0.38));
+  sg.addColorStop(1, noteCardRgba(accent, 0));
+  ctx.fillStyle = sg;
+  ctx.beginPath();
+  ctx.arc(cx, top + 12, 72, 0, Math.PI * 2);
+  ctx.fill();
+  cardSparkle(ctx, cx, top + 12, 20, accent, 0.95);
+  cardSparkle(ctx, cx, top + 12, 9, '#fff7e4', 0.9);
+
+  // faint central thread
+  ctx.strokeStyle = noteCardRgba(accent, 0.12);
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 9]);
+  ctx.beginPath();
+  ctx.moveTo(cx, top + 30);
+  ctx.lineTo(cx, bottom - 6);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const ornamentCols = [accent, '#ff9f8a', '#80e2d1', '#bfa8ff', ivory];
+  for (let t = 0; t < tiers; t++) {
+    const f = t / (tiers - 1);
+    const y = top + 42 + f * (h - 84);
+    const halfW = 26 + f * 196;
+    for (const side of [-1, 1]) {
+      const skew = (rand() - 0.5) * 8;
+      const endX = cx + side * (halfW + skew);
+      const endY = y + 8 + rand() * 4;
+      // curved bough
+      ctx.strokeStyle = noteCardRgba(accent, 0.26 + f * 0.22);
+      ctx.lineWidth = 1.3 + f * 0.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - 38);
+      ctx.quadraticCurveTo(cx + side * halfW * 0.52, y - 12, endX, endY);
+      ctx.stroke();
+      // little needles
+      ctx.strokeStyle = noteCardRgba(accent, 0.19 + f * 0.12);
+      ctx.lineWidth = 1;
+      for (let k = 0; k < 3; k++) {
+        const u = 0.42 + k * 0.19;
+        const px = cx + (endX - cx) * u;
+        const py = y - 38 * (1 - u) + endY * u + (1 - u) * u * (endY - (y - 38));
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + side * 13, py + 17);
+        ctx.stroke();
+      }
+      // stars on the bough
+      for (let k = 0; k < 5; k++) {
+        const u = 0.16 + k * 0.2 + rand() * 0.06;
+        const px = cx + side * halfW * u;
+        const py = y - 38 + (endY - y + 38) * Math.pow(u, 0.72) + (rand() - 0.5) * 5;
+        const rad = k === 4 ? 3.2 : 1.6 + rand() * 1.3;
+        ctx.fillStyle = k === 4 ? noteCardRgba(accent, 0.92) : noteCardRgba(ivory, 0.65 + rand() * 0.25);
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+        if (k === 2 || k === 4) {
+          ctx.fillStyle = noteCardRgba(ornamentCols[Math.floor(rand() * ornamentCols.length)], 0.95);
+          ctx.shadowColor = accent;
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(px - side * 8, py + 10, 4.6 + rand() * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+    }
+  }
+  // trunk sparkle
+  for (let k = 0; k < 7; k++) {
+    ctx.fillStyle = noteCardRgba(accent, 0.28 + k * 0.055);
+    ctx.beginPath();
+    ctx.arc(cx + (rand() - 0.5) * 44, bottom - 16 - k * 9, 1.3 + rand() * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+async function composeNoteCardBlob(note) {
+  const canvas = await buildNoteCardCanvas(note);
+  return await new Promise((resolve, reject) => {
+    try {
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('CARD_BLOB_FAILED'))), 'image/png');
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+function noteCardFileName(to) {
+  const safe = String(to || '朋友').replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 16) || '朋友';
+  return `lumiere-note-${safe}.png`;
 }
 
 
@@ -5394,7 +6322,7 @@ const state = {
   resizeRaf: 0,
 };
 
-const WORLD_SLOTS = ['foliage', 'garland', 'halo', 'glints', 'ornaments', 'ground', 'ring', 'forest', 'snow', 'aura', 'motes'];
+const WORLD_SLOTS = ['foliage', 'garland', 'halo', 'glints', 'ornaments', 'ground', 'ring', 'forest', 'snow', 'aura', 'motes', 'gifts', 'snowman', 'stars', 'candy'];
 const THEME_SLOTS = ['foliage', 'garland', 'halo', 'glints', 'ornaments', 'ground', 'ring', 'aura', 'motes'];
 
 function cacheDom() {
@@ -5403,8 +6331,9 @@ function cacheDom() {
     'gesture-hud', 'gesture-hud-text', 'hold-ring',
     'hand-toggle', 'hand-panel', 'hand-panel-close', 'hand-video', 'hand-canvas', 'hand-status', 'hand-meter-fill',
     'note-card', 'note-to', 'note-msg', 'note-from', 'note-dialog', 'note-close', 'note-share',
-    'note-clear', 'note-copy', 'note-link-row', 'note-link', 'note-to-input', 'note-from-input',
+    'note-share-link', 'note-clear', 'note-to-input', 'note-from-input',
     'note-msg-input', 'note-count', 'letter-to', 'letter-body', 'letter-sign',
+    'card-dialog', 'note-card-img', 'note-card-save', 'note-card-share', 'note-card-back',
     'particle-count', 'stat-particles', 'stat-fps', 'clock', 'swatches', 'theme-cards',
     'panel', 'panel-toggle', 'panel-close', 'panel-backdrop', 'sound-top', 'about-open', 'about-dialog', 'about-close',
     'fullscreen-btn', 'glow', 'glow-out', 'snow', 'snow-out', 'orbit', 'orbit-out',
@@ -6330,6 +7259,7 @@ function onGlobalKeyDown(e) {
   }
   if (dom.aboutDialog && dom.aboutDialog.open) return;
   if (dom.noteDialog && dom.noteDialog.open) return;
+  if (dom.cardDialog && dom.cardDialog.open) return;
   if (typing) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
 
