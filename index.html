@@ -4669,6 +4669,15 @@ function handAssetUrl(rel) {
   return new URL(rel, document.baseURI).href;
 }
 
+// MediaPipe assets are large (model ≈ 7.8 MB, WASM ≈ 15 MB). GitHub Pages is
+// reliable but slow for them in some regions, so the first choice is jsDelivr's
+// Fastly edge (same public repo, pinned through @main); same-origin files are
+// kept as a fallback for offline / blocked-CDN situations.
+const HAND_VENDOR_CDN = [
+  'https://fastly.jsdelivr.net/gh/NIU-1-E/lumiere-christmas-tree@main/vendor/mediapipe/',
+  'https://cdn.jsdelivr.net/gh/NIU-1-E/lumiere-christmas-tree@main/vendor/mediapipe/',
+];
+
 function syncHandUI() {
   const h = state.hand;
   const on = !!(h.active || h.starting);
@@ -4733,9 +4742,17 @@ async function startHandTracking() {
     setHandStatus('正在载入手势模型…', true);
     showToast('正在唤醒隔空手势…', 1600);
 
-    const mod = await import(handAssetUrl('vendor/mediapipe/vision_bundle.mjs'));
-    const vision = await mod.FilesetResolver.forVisionTasks(handAssetUrl('vendor/mediapipe/wasm'));
-    const modelPath = handAssetUrl('vendor/mediapipe/hand_landmarker.task');
+    const localBase = handAssetUrl('vendor/mediapipe/');
+    let mod = null;
+    let loadedBase = null;
+    for (const base of [...HAND_VENDOR_CDN, localBase]) {
+      try {
+        mod = await import(base + 'vision_bundle.mjs');
+        loadedBase = base;
+        break;
+      } catch (_err) { /* try the next mirror */ }
+    }
+    if (!mod || !loadedBase) throw new Error('MODEL_LOAD_FAILED');
     const opts = {
       runningMode: 'VIDEO',
       numHands: 1,
@@ -4743,16 +4760,26 @@ async function startHandTracking() {
       minHandPresenceConfidence: 0.52,
       minTrackingConfidence: 0.52,
     };
-    let detector;
-    try {
-      detector = await mod.HandLandmarker.createFromOptions(vision, {
-        ...opts, baseOptions: { modelAssetPath: modelPath, delegate: 'GPU' },
-      });
-    } catch (_gpuErr) {
-      detector = await mod.HandLandmarker.createFromOptions(vision, {
-        ...opts, baseOptions: { modelAssetPath: modelPath, delegate: 'CPU' },
-      });
+    let detector = null;
+    let lastErr = null;
+    const bases = [loadedBase, ...HAND_VENDOR_CDN.filter((b) => b !== loadedBase), localBase];
+    for (const base of bases) {
+      try {
+        const vision = await mod.FilesetResolver.forVisionTasks(base + 'wasm');
+        const modelPath = base + 'hand_landmarker.task';
+        try {
+          detector = await mod.HandLandmarker.createFromOptions(vision, {
+            ...opts, baseOptions: { modelAssetPath: modelPath, delegate: 'GPU' },
+          });
+        } catch (_gpuErr) {
+          detector = await mod.HandLandmarker.createFromOptions(vision, {
+            ...opts, baseOptions: { modelAssetPath: modelPath, delegate: 'CPU' },
+          });
+        }
+        break;
+      } catch (err) { lastErr = err; }
     }
+    if (!detector) throw lastErr || new Error('MODEL_LOAD_FAILED');
 
     if (!h.starting) { // stopped while the model was loading
       try { detector.close(); } catch (_) {}
