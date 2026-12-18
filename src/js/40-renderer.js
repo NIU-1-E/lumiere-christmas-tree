@@ -447,6 +447,8 @@ class Renderer {
     this._drawSparkBatch(frame, 'garland', { mirror: false, batch: 1, shape: 0 });
     this._drawSparkBatch(frame, 'halo', { mirror: false, batch: 1, shape: 1 });
     this._drawSparkBatch(frame, 'glints', { mirror: false, batch: 1, shape: 1 });
+    this._drawSparkBatch(frame, 'candy', { mirror: false, batch: 1, shape: 0 });
+    this._drawSparkBatch(frame, 'stars', { mirror: false, batch: 1, shape: 1 });
     this._drawSparkBatch(frame, 'motes', { mirror: false, batch: 6, shape: 1 });
 
     // Ground crystals, fairy ring, far forest, snow
@@ -457,6 +459,8 @@ class Renderer {
       mirror: false, batch: 4, shape: 2,
       fraction: clamp(frame.snowAmount === undefined ? 0.7 : frame.snowAmount, 0, 1),
     });
+    this._drawSparkBatch(frame, 'gifts', { mirror: false, batch: 8, shape: 0 });
+    this._drawSparkBatch(frame, 'snowman', { mirror: false, batch: 8, shape: 0 });
 
     // CPU-driven fireworks & wishing comets
     if (this.fx.count > 0) {
